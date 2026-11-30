@@ -6,6 +6,7 @@ let fails=0;const norm=v=>JSON.stringify(v).replace(/[\u00a0\u202f]/g,' ');const
 (async()=>{await new Promise(r=>srv.listening?r():srv.on('listening',r));
 const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});const c=await b.newContext({viewport:{width:384,height:832},colorScheme:'dark',serviceWorkers:'block'});const p=await c.newPage();await p.addInitScript(()=>{if(!sessionStorage.getItem('wlTest'))try{localStorage.setItem('kronkoll.welcome','1');localStorage.setItem('kronkoll.armTips','3')}catch(e){}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(8000);
 await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForTimeout(900);const ev=(f,a)=>p.evaluate(f,a);
+const openR=async s=>{await p.locator(s).first().locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," lnw ")][1]').locator('.nm').click();await p.waitForTimeout(80)};
 // Tax: Skatteverket 2026, table 32 column 1, 30 001–30 200 kr gives 5 751 kr
 await ev(()=>go('l'));await p.waitForFunction(()=>!!TAXD);await p.fill('#x_pay','30100');await p.waitForTimeout(150);
 check('tax table 32',await ev(()=>[S.taxT,x_big.innerText]),[32,'24 349 kr']);
@@ -79,8 +80,8 @@ await ev(()=>{go('b');d_inc.open=true});await p.waitForTimeout(300);await p.fill
 await p.waitForFunction(()=>savest.classList.contains('on')&&!savest.classList.contains('busy'),null,{timeout:3000}).catch(()=>{});check('save status says Sparat',await ev(()=>savest.textContent),'Sparat');
 await p.waitForFunction(()=>!savest.classList.contains('on'),null,{timeout:5000}).catch(()=>{});check('save status fades',await ev(()=>savest.classList.contains('on')),false);
 // Accounts: pick or create an account on a row; Budget shows what each account needs and the payday moves
-await ev(()=>{go('b');d_inc.open=true});await p.waitForTimeout(200);await p.click('#l_inc [data-acc] >> nth=0');await p.waitForTimeout(250);await p.fill('#ac_n','Lönekonto');await p.click('#ac_add');await p.waitForTimeout(300);
-await ev(()=>d_out.open=true);await p.waitForTimeout(200);await p.click('#l_items [data-acc] >> nth=0');await p.waitForTimeout(250);await p.fill('#ac_n','Räkningskonto');await p.click('#ac_add');await p.waitForTimeout(400);
+await ev(()=>{go('b');d_inc.open=true});await p.waitForTimeout(200);await openR('#l_inc [data-acc]');await p.click('#l_inc [data-acc] >> nth=0');await p.waitForTimeout(250);await p.fill('#ac_n','Lönekonto');await p.click('#ac_add');await p.waitForTimeout(300);
+await ev(()=>d_out.open=true);await p.waitForTimeout(200);await openR('#l_items [data-acc]');await p.click('#l_items [data-acc] >> nth=0');await p.waitForTimeout(250);await p.fill('#ac_n','Räkningskonto');await p.click('#ac_add');await p.waitForTimeout(400);
 await ev(()=>scrollTo(0,0));await p.click('#acc_btn');await p.waitForTimeout(300);
 {const r=await ev(()=>{const inc=monthData(P.y,P.m).items.find(x=>x.acc);return[ACC.map(a=>a.n).join(','),!!inc,accdd.classList.contains('on'),document.querySelectorAll('#acc_l .ddr').length>=2,!!document.querySelector('.ddm')&&document.querySelector('.ddm').textContent.includes('Räkningskonto')]});check('accounts dropdown shows each account and the payday move',r,['Lönekonto,Räkningskonto',true,true,true,true])}
 await p.click('#ttl');await p.waitForTimeout(250);check('dropdown closes on a tap outside',await ev(()=>accdd.classList.contains('on')),false);
@@ -100,7 +101,7 @@ check('next month starts unticked',await ev(()=>{const d=new Date(P.y,P.m+1,1);r
 await ev(()=>{rowRefOf(document.querySelector('#l_items .donegrp [data-grip]'),'items').setDone(false);buildSheet();render()});await p.waitForTimeout(250);check('it can be moved back',await ev(()=>dc_items.textContent.startsWith('0 av')),true);
 // Categories: create one, drag a row into it with the grip, fold it, remove it (rows stay)
 await p.click('[data-newcat="items"]');await p.waitForTimeout(250);await p.keyboard.type('Boende');await ev(()=>document.activeElement.blur());await p.waitForTimeout(900);
-{const n0=await ev(()=>document.querySelectorAll('#l_items .lnw').length);const g=p.locator('#l_items .cgrp.loose [data-grip]').last();await g.scrollIntoViewIfNeeded();const gb=await g.boundingBox(),tb=await p.locator('#l_items .cgrp.cat .chead').first().boundingBox();
+{const n0=await ev(()=>document.querySelectorAll('#l_items .lnw').length);const g=p.locator('#l_items .cgrp.loose [data-grip]').last();await openR('#l_items .cgrp.loose .lnw:last-child [data-grip]');await ev(()=>document.activeElement.blur());await g.scrollIntoViewIfNeeded();const gb=await g.boundingBox(),tb=await p.locator('#l_items .cgrp.cat .chead').first().boundingBox();
 await p.mouse.move(gb.x+gb.width/2,gb.y+gb.height/2);await p.mouse.down();await p.mouse.move(gb.x+40,(gb.y+tb.y)/2,{steps:6});await p.mouse.move(tb.x+120,tb.y+tb.height/2,{steps:8});await p.mouse.up();await p.waitForTimeout(400);
 check('row dragged into the category',await ev(()=>[CATS.items[0].n,document.querySelectorAll('#l_items .cgrp.cat .lnw').length,document.querySelectorAll('#l_items .lnw').length]),['Boende',1,n0]);
 await p.click('[data-cfold^="items|c"]');await p.waitForTimeout(400);check('category folds',await ev(()=>document.querySelector('#l_items .cgrp.cat').classList.contains('folded')),true);await p.click('[data-cfold^="items|c"]');await p.waitForTimeout(300);
@@ -117,4 +118,35 @@ await q.locator('nav [data-go="h"]').tap();await q.waitForTimeout(150);check('ta
 await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y}]});for(let i=1;i<=10;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+i*22,y}]});await q.waitForTimeout(16)}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
 await q.waitForFunction(()=>doneSum(cur()).d===1,null,{timeout:5000}).catch(()=>{});check('swipe right moves an expense to Överfört',await q.evaluate(()=>[doneSum(cur()).d,document.querySelectorAll('#l_items .donegrp .lnw').length]),[1,1])}
 await q.locator('#s_amt').tap();await q.keyboard.type('250');const d0=await q.evaluate(()=>deps.length);await q.locator('#s_add').tap();await q.waitForTimeout(400);check('button in the same form works in one tap',await q.evaluate(()=>deps.length),d0+1);await c3.close()}
+// v4.5: Utgifter, purchases on variable expenses, one-line rows, reorder, payday, goal progress, chip fade
+{const c4=await b.newContext({viewport:{width:384,height:900},colorScheme:'light',serviceWorkers:'block'});const r=await c4.newPage();r.on('pageerror',e=>errs.push(e.message));r.setDefaultTimeout(8000);
+await r.goto('http://localhost:'+srv.address().port+'/');await r.waitForSelector('#wl.on');await r.click('#wl_ex');await r.waitForTimeout(400);const e4=(f,a)=>r.evaluate(f,a);
+const oR=async s=>{await r.locator(s).first().locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," lnw ")][1]').locator('.nm').click();await r.waitForTimeout(80)};
+await e4(()=>{go('b');d_inc.open=false;d_var.open=true});await r.waitForTimeout(300);
+check('Spenderat is now Utgifter',await e4(()=>document.querySelector('[data-i="spentL"]').textContent),'Utgifter');
+check('rows are one line at rest',await e4(()=>[...document.querySelectorAll('#l_vars .rmeta')].map(m=>getComputedStyle(m).display)),['none','none','none']);
+await r.locator('#l_vars .nm').first().click();await r.waitForTimeout(120);
+check('tapping a row opens its details',await e4(()=>[...document.querySelectorAll('#l_vars .rmeta')].map(m=>getComputedStyle(m).display)),['flex','none','none']);
+await r.locator('#l_vars .lnw.open [data-buy]').click();await r.waitForTimeout(250);check('purchase sheet opens',await e4(()=>[bp.classList.contains('on'),bp_t.textContent]),[true,'Köp på Mat']);
+await r.fill('#bp_a','4500');await r.click('#bp_add');await r.fill('#bp_a','300');await r.fill('#bp_n','ICA');await r.keyboard.press('Enter');await r.waitForTimeout(250);
+check('purchases add up, only the overspend counts',await e4(()=>{const s=spendOf(P.y,P.m);return[s.spent,s.used,b_spent.textContent,bp_l.querySelectorAll('.bprow').length,!!document.querySelector('#l_vars .spb.over')]}),[4800,800,'17 050 kr',2,true]);
+check('Rörliga heading shows what is used',await e4(()=>du_vars.textContent),'Använt 4 800 kr');
+await r.click('#bp_l .bprow:first-child .x');await r.click('#bp_l .bprow:first-child .x');await r.waitForFunction(()=>bp_l.querySelectorAll('.bprow').length===1);
+check('a purchase can be removed',await e4(()=>[spendOf(P.y,P.m).spent,bp_sum.textContent.includes('Över med 500')]),[4500,true]);await r.click('#bp_no');await r.waitForTimeout(200);
+await r.mouse.click(4,200);await r.waitForTimeout(100);check('a tap outside closes the row',await e4(()=>document.querySelectorAll('#b .lnw.open').length),0);
+{await oR('#l_vars .cgrp.loose .lnw:nth-child(3) [data-grip]');await e4(()=>document.activeElement.blur());const g=r.locator('#l_vars .lnw.open [data-grip]');await g.scrollIntoViewIfNeeded();const gb=await g.boundingBox(),tb=await r.locator('#l_vars .lnw').first().boundingBox();
+await r.mouse.move(gb.x+gb.width/2,gb.y+gb.height/2);await r.mouse.down();await r.mouse.move(gb.x+20,tb.y+tb.height*0.6,{steps:6});await r.mouse.move(gb.x+20,tb.y+tb.height*0.25,{steps:4});
+check('a line shows where the row lands',await e4(()=>!!document.querySelector('#l_vars .dropline')&&document.querySelector('#l_vars .dropline').nextElementSibling.querySelector('.nm').value),'Mat');
+await r.mouse.up();await r.waitForTimeout(300);
+check('dragging within a group changes the order',await e4(()=>[[...document.querySelectorAll('#l_vars .nm')].map(x=>x.value),RULES.find(x=>x.n==='Nöjen').o,!!document.querySelector('.dropline')]),[['Nöjen','Mat','Transport'],0,false])}
+check('payday: month starts on payday, weekend moves it to Friday',await e4(()=>{const o=[];const T=(d,pd)=>{NOW=new Date(d);S.payday=pd;const m=thisMonth(),n=payDay()?nextPay():null;return mk(m.y,m.m)+(n?' '+isoOf(n)+' '+daysTo(n):'')};
+  o.push(T('2026-11-30T10:00',25),T('2026-11-24T10:00',25),T('2026-10-22T10:00',25),T('2026-12-25T09:00',25),T('2026-11-30T10:00',0));return o}),['2026_12 2026-12-25 25','2026_11 2026-11-25 1','2026_10 2026-10-23 1','2027_01 2027-01-25 31','2026_11']);
+check('per day counts to payday, and says 1 dag',await e4(()=>{NOW=new Date('2026-11-30T10:00');S.payday=25;render();const a=h_day.textContent,b_=h_lbl.textContent;NOW=new Date('2026-11-24T10:00');render();const c=h_day.textContent;S.payday=0;NOW=new Date();render();return[b_,/per dag i 25 dagar till lönen 25 dec$/.test(a),/i 1 dag till lönen 25 nov$/.test(c)]}),['Kvar att leva på i december',true,true]);
+await e4(()=>{go('s')});await r.waitForTimeout(200);await r.fill('#gt_buf','10000');await r.fill('#gs_buf','2500');await r.waitForTimeout(200);
+check('goal shows how far it has come',await e4(()=>[document.querySelector('#gp_buf .gpt').textContent,document.querySelector('#gp_buf small').textContent.startsWith('Sätt in pengar')]),['2 500 kr av 10 000 kr25 %',true]);
+await e4(()=>{go('b');s_pot.value='buf';potPicked=true});await r.fill('#s_amt','3000');await r.click('#s_add');await r.waitForTimeout(300);await e4(()=>go('s'));await r.waitForTimeout(200);
+check('goal says when it is done at this pace',await e4(()=>[document.querySelector('#gp_buf .gpt').textContent,/^Klart i \S+ \d{4} om du sparar som de senaste 3 månaderna \(1 000 kr i månaden\)\.$/.test(document.querySelector('#gp_buf small').textContent.replace(/\s/g,' '))]),['5 500 kr av 10 000 kr55 %',true]);
+await e4(()=>{G.push({k:'c8',n:'Resa till Japan'},{k:'c9',n:'Ny cykel till sommaren'});saveGoals();buildGoals();render();scrollTo(0,0)});await r.waitForTimeout(200);
+const fade=()=>e4(()=>[s_chips.classList.contains('fl'),s_chips.classList.contains('fr')]);check('goal chips fade at the right edge',await fade(),[false,true]);
+await e4(()=>{s_chips.scrollLeft=s_chips.scrollWidth});await r.waitForTimeout(150);check('and at the left edge when scrolled',await fade(),[true,false]);await c4.close()}
 check('no page errors',errs,[]);await b.close();srv.close();if(fails){console.log('FAILED:',fails);process.exit(1)}console.log('All checks passed')})().catch(e=>{console.error(e);process.exit(1)});

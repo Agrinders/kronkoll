@@ -6,6 +6,8 @@ const seed={household:{plan:{adults:2,buf:3,lang:'sv',lifePct:15,motion:false,sa
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});const c=await b.newContext({viewport:{width:384,height:832},colorScheme:'dark',serviceWorkers:'block'});const p=await c.newPage();await p.addInitScript(()=>{if(!sessionStorage.getItem('wlTest'))try{localStorage.setItem('kronkoll.welcome','1');localStorage.setItem('kronkoll.armTips','3')}catch(e){}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(6000);
 await new Promise(r=>srv.listening?r():srv.on('listening',r));await p.goto('http://localhost:'+PORT()+'/');await p.evaluate(o=>{localStorage['kronkoll.data.v1']=JSON.stringify(o)},seed);await p.reload();await p.waitForTimeout(700);
 let fails=0;const step=async(n,f)=>{try{const r=await f();console.log('ok  ',n,r===undefined?'':JSON.stringify(r))}catch(e){fails++;console.log('FAIL',n,e.message.split('\n')[0])}};const w=(m=260)=>p.waitForTimeout(m);
+/* Budget rows show their details (repeat, account, grip) only when opened, so tap the name first. */
+const openR=async s=>{await p.locator(s).first().locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," lnw ")][1]').locator('.nm').click();await p.waitForTimeout(80)};
 await p.evaluate(()=>{go('b');d_inc.open=true});await w(120);
 await step('picker opens',async()=>{await p.click('#s_pot_b');await w();return p.evaluate(()=>[ps.classList.contains('on'),ps_o.querySelectorAll('.opt').length])});
 await step('pick goal',async()=>{await p.click('[data-pk="c1"]');await w();return p.evaluate(()=>[s_pot_t.textContent,ps.classList.contains('on')])});
@@ -21,10 +23,10 @@ await step('goal delete',async()=>{const k=await p.evaluate(()=>G[G.length-1].k)
 await p.evaluate(()=>{go('b');d_inc.open=true});await w(150);
 await step('new line',async()=>{await p.click('[data-add="inc"]');await w(120);await p.keyboard.type('Bonus');return p.evaluate(()=>document.activeElement.value)});
 await p.evaluate(()=>document.activeElement.blur());await w();
-await step('freq sheet',async()=>{await p.click('[data-rs="inc"][data-rid="r1"]');await w();await p.click('[data-rf="q"]');await w(60);await p.click('[data-rf="m"]');await w(60);await p.click('[data-sc="one"]');await w(60);await p.click('#rs_no');await w();return p.evaluate(()=>rs.classList.contains('on'))});
+await step('freq sheet',async()=>{await openR('[data-rs="inc"][data-rid="r1"]');await p.click('[data-rs="inc"][data-rid="r1"]');await w();await p.click('[data-rf="q"]');await w(60);await p.click('[data-rf="m"]');await w(60);await p.click('[data-sc="one"]');await w(60);await p.click('#rs_no');await w();return p.evaluate(()=>rs.classList.contains('on'))});
 await step('x menu opens',async()=>{await p.click('[data-delrw="inc"][data-rid="r1"]');await p.click('[data-delrw="inc"][data-rid="r1"]');await w();return p.evaluate(()=>[rd.classList.contains('on'),[...rd_o.querySelectorAll('.opt')].map(o=>o.dataset.rdo)])});
 await step('skip',async()=>{await p.click('[data-rdo="skip"]');await w();return p.evaluate(()=>RULES.find(r=>r.id==='r1').skip)});
-await step('undo skip',async()=>{await p.click('[data-rdel="r1"]');await w();await p.click('[data-rdo="unskip"]');await w();return p.evaluate(()=>RULES.find(r=>r.id==='r1').skip)});
+await step('undo skip',async()=>{await openR('[data-rdel="r1"]');await p.click('[data-rdel="r1"]');await w();await p.click('[data-rdo="unskip"]');await w();return p.evaluate(()=>RULES.find(r=>r.id==='r1').skip)});
 await step('end',async()=>{await p.click('[data-delrw="inc"][data-rid="r1"]');await p.click('[data-delrw="inc"][data-rid="r1"]');await w();await p.click('[data-rdo="end"]');await w();return p.evaluate(()=>RULES.find(r=>r.id==='r1').end)});
 await step('cancel x',async()=>{await p.click('[data-delrw="inc"][data-rid="r2"]');await p.click('[data-delrw="inc"][data-rid="r2"]');await w();await p.click('#rd_no');await w();return p.evaluate(()=>rd.classList.contains('on'))});
 await step('kill',async()=>{await p.click('[data-delrw="inc"][data-rid="r2"]');await p.click('[data-delrw="inc"][data-rid="r2"]');await w();await p.click('[data-rdo="kill"]');await w();return p.evaluate(()=>RULES.length)});

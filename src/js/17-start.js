@@ -11,7 +11,7 @@ seedExample();applyTheme();applyLang();let startTab="h";try{const s=sessionStora
   const fonts=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]):Promise.resolve();
   fonts.then(()=>setTimeout(()=>requestAnimationFrame(show),Math.max(0,(still?0:720)-performance.now())));setTimeout(show,1800)})();
 setInterval(guideDot,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)guideDot()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const d=new Date(),same=d.getMonth()===NOW.getMonth()&&d.getFullYear()===NOW.getFullYear();NOW=d;if(same){render();return}P={y:d.getFullYear(),m:d.getMonth()};refreshMonth()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const was=thisMonth();NOW=new Date();const b=thisMonth();if(was.y===b.y&&was.m===b.m){render();return}P=b;refreshMonth()});
 /* One shared household budget, so both people see the same figures. The page works without storage. */
 (async()=>{try{
   const db=await claude.use("db");if(!db)return;
@@ -23,8 +23,8 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
     if(!checked&&!snap.metadata.fromCache){checked=true;if(snap.empty)importOld().catch(()=>{})}
     const keep={};DIRTY.forEach(k=>{if(PM[k])keep[k]=PM[k]});const keepR=RULES.filter(r=>DIRTYR.has(r.id)),real=snap.docs.some(d=>/^(pm|rec|dep|exp|hold|sub|loan)_|^started$/.test(d.id)),ex=exampleMode&&!real;if(!ex){exampleMode=false;PM={};RULES=[]}deps=[];HOLD=[];SL=[];LO=[];allIds=snap.docs.map(d=>d.id);const old=S.lang;let sawGoals=false;const MIG=[];
     snap.docs.forEach(d=>{const v=d.data()||{};
-      if(d.id==="plan"){["saved","buf","lifePct","adults","taxT","taxPay","taxPct","payH","payR","taxCol","zoom","iskV","iskIn","iskP","rateGoal"].forEach(k=>{if(typeof v[k]==="number")S[k]=v[k]});["taxKom","taxFors"].forEach(k=>{if(typeof v[k]==="string")S[k]=v[k]});if(v.bg2==="mist"||v.bg2==="lines"){S.bg=v.bg2;S.bgPick=true}["taxKy","hc"].forEach(k=>{if(typeof v[k]==="boolean")S[k]=v[k]});applyRead();if(v.taxMode==="t"||v.taxMode==="p")S.taxMode=v.taxMode;if(typeof v.theme==="string")S.theme=v.theme;if(typeof v.toasts==="boolean")S.toasts=v.toasts;if(typeof v.sound==="boolean")S.sound=v.sound;if(typeof v.click==="boolean")S.click=v.click;if(typeof v.motion==="boolean"){S.motion=v.motion;FX.setMotion()}if(typeof v.recV==="number")S.recV=v.recV;if(v.lang==="sv"||v.lang==="en")S.lang=v.lang}
-      else if(v.kind==="pm"){const rows=a=>Array.isArray(a)?a.filter(i=>i&&typeof i.a==="number").map(i=>({n:String(i.n||""),a:i.a,...(i.d?{d:String(i.d)}:{}),...(i.acc?{acc:String(i.acc)}:{}),...(i.done?{done:String(i.done)}:{}),...(i.cat?{cat:String(i.cat)}:{})})):[];let its=rows(v.items),vr=rows(v.vars);if(!Array.isArray(v.vars)){vr=its.filter(i=>VARS.test(i.n));its=its.filter(i=>!VARS.test(i.n))}const inc=Array.isArray(v.inc)?rows(v.inc):[["Jobb",+v.job||0],["CSN",+v.csn||0]].filter((r,i)=>r[1]>0||i===0).map(([n,a])=>({n,a}));PM[d.id.slice(3)]={inc,items:its,vars:vr,...(Array.isArray(v.split)?{split:v.split.filter(l=>l&&typeof l.a==="number").map(l=>({k:String(l.k||""),n:String(l.n||""),a:l.a}))}:{})}}
+      if(d.id==="plan"){["saved","buf","lifePct","adults","taxT","taxPay","taxPct","payH","payR","taxCol","zoom","iskV","iskIn","iskP","rateGoal","payday"].forEach(k=>{if(typeof v[k]==="number")S[k]=v[k]});["taxKom","taxFors"].forEach(k=>{if(typeof v[k]==="string")S[k]=v[k]});if(v.bg2==="mist"||v.bg2==="lines"){S.bg=v.bg2;S.bgPick=true}["taxKy","hc"].forEach(k=>{if(typeof v[k]==="boolean")S[k]=v[k]});applyRead();if(v.taxMode==="t"||v.taxMode==="p")S.taxMode=v.taxMode;if(typeof v.theme==="string")S.theme=v.theme;if(typeof v.toasts==="boolean")S.toasts=v.toasts;if(typeof v.sound==="boolean")S.sound=v.sound;if(typeof v.click==="boolean")S.click=v.click;if(typeof v.motion==="boolean"){S.motion=v.motion;FX.setMotion()}if(typeof v.recV==="number")S.recV=v.recV;if(v.lang==="sv"||v.lang==="en")S.lang=v.lang}
+      else if(v.kind==="pm"){const rows=a=>Array.isArray(a)?a.filter(i=>i&&typeof i.a==="number").map(i=>({n:String(i.n||""),a:i.a,...(i.d?{d:String(i.d)}:{}),...(i.acc?{acc:String(i.acc)}:{}),...(i.done?{done:String(i.done)}:{}),...(i.cat?{cat:String(i.cat)}:{}),...(Array.isArray(i.spent)&&i.spent.length?{spent:spL(i.spent)}:{}),...(typeof i.o==="number"?{o:i.o}:{})})):[];let its=rows(v.items),vr=rows(v.vars);if(!Array.isArray(v.vars)){vr=its.filter(i=>VARS.test(i.n));its=its.filter(i=>!VARS.test(i.n))}const inc=Array.isArray(v.inc)?rows(v.inc):[["Jobb",+v.job||0],["CSN",+v.csn||0]].filter((r,i)=>r[1]>0||i===0).map(([n,a])=>({n,a}));PM[d.id.slice(3)]={inc,items:its,vars:vr,...(Array.isArray(v.split)?{split:v.split.filter(l=>l&&typeof l.a==="number").map(l=>({k:String(l.k||""),n:String(l.n||""),a:l.a}))}:{})}}
       else if(v.kind==="hold"&&typeof v.qty==="number")HOLD.push({id:String(v.id),ref:String(v.ref||""),name:String(v.name||""),qty:v.qty,cost:+v.cost||0,...(typeof v.manual==="number"?{manual:v.manual}:{})});
       else if(v.kind==="cats"){if(!catsDirty)RW.forEach(t=>{CATS[t]=Array.isArray(v[t])?v[t].map(c=>({k:String(c.k),n:String(c.n||"")})):[]})}
       else if(v.kind==="accounts"){if(!accDirty){if(Array.isArray(v.list))ACC=v.list.map(a=>({k:String(a.k),n:String(a.n||"")}));ACCD=v.done&&typeof v.done==="object"?{...v.done}:{}}}
@@ -32,7 +32,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
       else if(v.kind==="loan"&&typeof v.bal==="number")LO.push({id:String(v.id),n:String(v.n||""),ty:String(v.ty||"annat"),bal:v.bal,r:+v.r||0,pay:+v.pay||0});
       else if(v.kind==="sub"&&typeof v.a==="number")SL.push({id:String(v.id),n:String(v.n||""),a:v.a,f:v.f==="q"||v.f==="y"?v.f:"m",d:String(v.d||""),off:!!v.off});
       else if(v.kind==="rec"&&v.sub){MIG.push(v)}
-      else if(v.kind==="rec"&&Array.isArray(v.amts)&&v.amts.length&&!ex)RULES.push({id:String(v.id),t:v.t,n:String(v.n||""),freq:v.freq,date:String(v.date),ds:!!v.ds,amts:v.amts.map(x=>({f:String(x.f),a:+x.a||0})),end:v.end||null,over:v.over&&typeof v.over==="object"?{...v.over}:{},skip:Array.isArray(v.skip)?[...v.skip]:[],...(v.acc?{acc:String(v.acc)}:{}),...(v.done&&typeof v.done==="object"?{done:{...v.done}}:{}),...(v.cat?{cat:String(v.cat)}:{})});
+      else if(v.kind==="rec"&&Array.isArray(v.amts)&&v.amts.length&&!ex)RULES.push({id:String(v.id),t:v.t,n:String(v.n||""),freq:v.freq,date:String(v.date),ds:!!v.ds,amts:v.amts.map(x=>({f:String(x.f),a:+x.a||0})),end:v.end||null,over:v.over&&typeof v.over==="object"?{...v.over}:{},skip:Array.isArray(v.skip)?[...v.skip]:[],...(v.acc?{acc:String(v.acc)}:{}),...(v.done&&typeof v.done==="object"?{done:{...v.done}}:{}),...(v.cat?{cat:String(v.cat)}:{}),...(v.spent&&typeof v.spent==="object"?{spent:Object.fromEntries(Object.entries(v.spent).filter(([,l])=>Array.isArray(l)&&l.length).map(([k,l])=>[k,spL(l)]))}:{}),...(typeof v.o==="number"?{o:v.o}:{})});
       else if(typeof v.amount==="number")deps.push({id:d.id,amount:v.amount,note:v.note||"",at:v.at||0,pot:v.pot||"",potN:v.potN||""})});
     Object.assign(PM,keep);
     /* Subscriptions that were first saved as budget lines move out of the budget, once. */
@@ -44,7 +44,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
     keepR.forEach(r=>{const i=RULES.findIndex(x=>x.id===r.id);if(i>=0)RULES[i]=r;else RULES.push(r)});
     /* Budgets saved before repeating lines existed: the latest month's lines become monthly, as they used to carry over. */
     if(!exampleMode&&!S.recV){S.recV=1;persist();const ks=Object.keys(PM).sort(),K=ks[ks.length-1];if(!RULES.length&&K){const date=K.replace("_","-")+"-01";RW.forEach(tp=>{PM[K][tp].forEach(x=>{if(x.n||x.a)newRule(tp,x.n,x.a,"m",date,false)});PM[K][tp]=[]});col.doc("pm_"+K).set(pmDoc(K)).catch(()=>{})}}
-    if(!seenData){seenData=true;if(hasData()&&!WIDE.matches)$("d_inc").open=false}
+    if(!seenData){seenData=true;P=thisMonth();if(hasData()&&!WIDE.matches)$("d_inc").open=false}
     if(!exampleMode&&real&&!snap.docs.some(d=>d.id==="started"))col.doc("started").set({kind:"started"}).catch(()=>{});
     applyTheme();
     if(S.lang!==old){applyLang();go(tab);return}
@@ -64,7 +64,7 @@ $("empty").onclick=async()=>{if(!await ask(tx("Börja med en tom budget?","Start
 (()=>{const NAV=[];let backing=false;const _go=go;
   go=function(x){if(!backing&&x!==tab){NAV.push(tab);if(NAV.length>30)NAV.shift()}return _go(x)};
   const on=id=>{const e=$(id);return !!(e&&e.classList.contains("on"))};
-  function closeTop(){if(on("wl")){wlPick("ex");return true}if(on("ac")){closeAC();return true}if(on("accdd")){closeAccDD();return true}if(on("modal")){$("m_no").click();return true}
+  function closeTop(){if(on("wl")){wlPick("ex");return true}if(on("ac")){closeAC();return true}if(on("bp")){closeBP();return true}if(on("accdd")){closeAccDD();return true}if(on("modal")){$("m_no").click();return true}
     for(const [id,f] of [["dp",closeDP],["pk",closePK],["lo",closeLO],["as",closeAS],["hs",closeHS],["rs",closeRS],["rd",closeRD]])if(on(id)){f();return true}
     if(on("ps")){$("ps").classList.remove("on");return true}
     if(yrOpen()){closeYears();return true}

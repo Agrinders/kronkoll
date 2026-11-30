@@ -35,7 +35,7 @@ $("rs_no").onclick=closeRS;$("rs").addEventListener("click",e=>{if(e.target===$(
 $("rs_ok").onclick=()=>{if(!RS)return;const{rw,rid,ix,f}=RS,d=f==="o"?"":$("rs_d").value,k=mk(P.y,P.m);if((f==="q"||f==="y")&&!d){toast(t("needDate"));return}
   const place=(n,a,dt)=>{const at=dt?dt.split("-").map(Number):[P.y,P.m+1],y=at[0],m=at[1]-1,row={n,a,...(dt?{d:dt}:{})};editMonth(md=>md[rw].push(row),y,m);if(y!==P.y||m!==P.m)toast(t("tMoved",mn(m).toLowerCase()))};
   if(rid){const r=ruleById(rid);if(!r)return closeRS();if(f==="o"){const a=amtOf(r,k),n=r.n;ruleStop(r,k);place(n,a,d)}else{const v=parseA($("rs_a").value);if(v!==amtOf(r,k)||(RS.sc==="fwd"&&r.over&&r.over[k]!=null)){if(RS.sc==="one")r.over={...(r.over||{}),[k]:v};else setForward(r,k,v)}r.freq=f;if(d){r.date=d;r.ds=true}else if(f==="m")r.ds=false;saveRule(r)}}
-  else{const raw=rawMonth(P.y,P.m),x=raw[rw][ix];if(!x)return closeRS();if(f==="o"){const[dy,dm]=d?d.split("-").map(Number):[P.y,P.m+1];if(dy===P.y&&dm-1===P.m)editMonth(md=>{if(d)md[rw][ix].d=d;else delete md[rw][ix].d});else{editMonth(md=>{md[rw].splice(ix,1)});place(x.n,x.a,d)}}else{editMonth(md=>{md[rw].splice(ix,1)});newRule(rw,x.n,x.a,f,d||defDate(),!!d)}}
+  else{const raw=rawMonth(P.y,P.m),x=raw[rw][ix];if(!x)return closeRS();if(f==="o"){const[dy,dm]=d?d.split("-").map(Number):[P.y,P.m+1];if(dy===P.y&&dm-1===P.m)editMonth(md=>{if(d)md[rw][ix].d=d;else delete md[rw][ix].d});else{editMonth(md=>{md[rw].splice(ix,1)});place(x.n,x.a,d)}}else{editMonth(md=>{md[rw].splice(ix,1)});const r=newRule(rw,x.n,x.a,f,d||defDate(),!!d),k=mk(P.y,P.m);if(x.acc)r.acc=x.acc;if(x.cat)r.cat=x.cat;if(typeof x.o==="number")r.o=x.o;if(x.done)r.done={[k]:x.done};if(x.spent&&x.spent.length)r.spent={[k]:x.spent};saveRule(r)}}
   closeRS();buildSheet();render()};
 let depBusy=false;
 async function addDep(sign,row){if(depBusy)return;
@@ -59,7 +59,7 @@ document.addEventListener("click",e=>{
   if(g){go(g.dataset.go);if(g.dataset.to)setTimeout(()=>focusTo(g.dataset.to),60);return}
   const yt=e.target.closest(".mnav b");if(yt){if(yrOpen())closeYears();else openYears(yt);return}
   const yr=e.target.closest("[data-yr]");
-  if(yr){P.y=+yr.dataset.yr;if(P.y===NOW.getFullYear())P.m=NOW.getMonth();closeYears();refreshMonth();return}
+  if(yr){P.y=+yr.dataset.yr;{const c=thisMonth();if(P.y===c.y)P.m=c.m}closeYears();refreshMonth();return}
   if(yrOpen()&&!e.target.closest("#yrs"))closeYears();
   const pk=e.target.closest("[data-pk]");if(pk){potPicked=true;$("s_pot").value=pk.dataset.pk;$("s_pot_t").textContent=$("s_pot").selectedOptions[0].text;$("ps").classList.remove("on");return}
   const tt=e.target.closest("[data-tt]");if(tt){S.taxT=Math.min(42,Math.max(29,S.taxT+ +tt.dataset.tt));persist();renderTax();return}
@@ -71,7 +71,7 @@ document.addEventListener("click",e=>{
   const hy=e.target.closest("[data-hy]");if(hy){HY+=+hy.dataset.hy;renderYear();yearScroll();return}
   const jm=e.target.closest("[data-jump]");if(jm){P={y:HY,m:+jm.dataset.jump};refreshMonth();go("b");return}
   const mv=e.target.closest("[data-mv]");if(mv){const d=new Date(P.y,P.m+ +mv.dataset.mv,1);P={y:d.getFullYear(),m:d.getMonth()};refreshMonth();return}
-  if(e.target.closest("[data-now]")){P={y:NOW.getFullYear(),m:NOW.getMonth()};refreshMonth();return}
+  if(e.target.closest("[data-now]")){P=thisMonth();refreshMonth();return}
   const ad=e.target.closest("[data-add]");
   if(ad){const rw=ad.dataset.add,c=ad.dataset.incat;editMonth(md=>md[rw].push(c?{n:"",a:0,cat:c}:{n:"",a:0}));if(c){CF.delete(rw+"|"+c);saveCF()}buildSheet();render();const f=document.querySelector(`[data-rw="${rw}"][data-f="n"][data-ix="${rawMonth(P.y,P.m)[rw].length-1}"]`);if(f)f.focus();return}
   const rs=e.target.closest("[data-rs]");if(rs){openRS(rs.dataset.rs,rs.dataset.rid,rs.dataset.ix);return}

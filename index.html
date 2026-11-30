@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d15"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}body{margin:0}</style>
-<meta name="kk-build" content="8325e3f59f18">
+<meta name="kk-build" content="5e9c82d21dc8">
 <title>Kronkoll</title>
 <script>document.documentElement.classList.add("boot")</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -348,7 +348,7 @@ nav .nhead{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:up
 @media (hover:hover){.dgr button:not(.s):hover{background:var(--rule)}}
 .dbtn,.selbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid var(--rule);border-radius:12px;background:none;color:var(--ink);font-size:16px;font-weight:500;text-align:left}.dbtn.empty span,.selbtn.empty span{color:var(--soft)}.dbtn svg,.selbtn svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--soft);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #pk{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(5,10,20,.55);opacity:0;pointer-events:none;transition:opacity .2s}#pk.on{opacity:1;pointer-events:auto}
-#ac{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(5,10,20,.55);opacity:0;pointer-events:none;transition:opacity .2s}#ac.on{opacity:1;pointer-events:auto}
+#ac,#bp{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(5,10,20,.55);opacity:0;pointer-events:none;transition:opacity .2s}#ac.on,#bp.on{opacity:1;pointer-events:auto}#bp .mbox{max-height:calc(100dvh / var(--z,1) - 24px);overflow-y:auto}#bp_t{display:block}
 #pk .mbox{max-height:calc(100dvh / var(--z,1) - 24px);overflow-y:auto}#ac .mbox{max-height:calc(100dvh / var(--z,1) - 24px);overflow-y:auto}#pk .mbox b{display:block}#ac .mbox b{display:block}
 #pk input{width:100%;height:48px;padding:0 12px;border:1px solid var(--rule);border-radius:12px;background:none;margin-top:10px}
 #pk label{display:block;font-size:14px;color:var(--soft);margin-top:12px}#pk label+input{margin-top:6px}
@@ -621,6 +621,40 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 .lnw.swiping.swok::before{opacity:1}.lnw.swiping.swok{background:color-mix(in srgb,var(--good) 30%,var(--glass2))}
 .lnw.swiping>*{transform:translateX(var(--sx,0));transition:transform .2s}
 .swhint{margin:8px 2px 0;font-size:13.5px;color:var(--soft)}
+
+/* v4.5: rows stay one line until opened; purchases on variable expenses; reorder line; goal progress; chip fade. */
+.lnw:not(.open)>.rmeta{display:none}
+.lnw>.rmeta{gap:4px 10px}
+.lnw.open>.rmeta{animation:rmIn .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes rmIn{from{opacity:0;transform:translateY(-4px)}}
+#b .lnw:not(.open){cursor:pointer}
+.spb{height:3px;border-radius:3px;background:var(--rule);margin:-1px 40px 6px 0;overflow:hidden}
+.spb i{display:block;height:100%;border-radius:3px;background:var(--c2);transition:width .4s}
+.spb.over i,#bp_bar.over i,.dcbar.over>i{background:var(--bad)}
+.lnw.open>.spb{margin-bottom:8px}
+.buyb.over{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--rule))}
+#bp_sum{margin-bottom:0}#bp_sum b{color:var(--ink)}
+.bpnew{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px;margin-top:14px}
+.bpnew .amw{display:flex;align-items:center;gap:6px;height:48px;padding:0 12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--glass2);color:var(--soft)}
+.bpnew .amw input{flex:1;min-width:0;border:0;background:none;height:46px;padding:0;text-align:right;font:650 17px var(--ui);color:var(--ink);outline:0}
+.bpnew .amw:focus-within{border-color:var(--pen)}
+#bp_n{min-width:0;height:48px;padding:0 12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--glass2);color:var(--ink);font:inherit;font-size:16px}
+#bp_add{width:100%;margin-top:8px}
+#bp_l{margin-top:10px}
+.bprow{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--rule)}
+.bprow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bprow small{display:block;font-size:13px;color:var(--soft)}
+.bprow b{font-variant-numeric:tabular-nums}
+.dropline{position:relative;height:0;pointer-events:none}
+.dropline::before{content:"";position:absolute;left:6px;right:6px;top:2px;height:3px;border-radius:3px;background:var(--pen);box-shadow:0 0 0 3px color-mix(in srgb,var(--pen) 18%,transparent)}
+.gprog{padding:2px 9px 12px 0}
+.gpt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--soft)}
+.gpt b{color:var(--ink);font-variant-numeric:tabular-nums}.gpt b.ok{color:var(--good)}
+.gprog .sbar{margin-top:6px}
+.gprog small{display:block;font-size:13px;color:var(--soft);margin-top:7px;line-height:1.4}
+.gchips.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px);mask-image:linear-gradient(90deg,transparent,#000 32px)}
+.gchips.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+.gchips.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent)}
 </style>
 <script src="app-shell.js"></script>
 </head>
@@ -641,6 +675,7 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 <div id="as"><div class="mbox"><b id="as_t"></b><label for="as_n" id="as_nl"></label><input id="as_n" type="text" maxlength="50" autocomplete="off"><label for="as_a" id="as_al"></label><input id="as_a" type="text" inputmode="decimal"><div class="seg" id="as_f"></div><label for="as_d" id="as_dl"></label><button type="button" class="dbtn" id="as_d" value=""><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg></button><div style="height:14px"></div><div class="mact"><button class="btn out" id="as_no"></button><button class="btn" id="as_ok"></button></div><button class="lnk hide" id="as_end" style="margin-top:10px;width:100%;text-align:center;color:var(--bad)"></button><button class="lnk hide" id="as_del" style="width:100%;text-align:center;color:var(--soft)"></button></div></div>
 <div id="dp" role="dialog" aria-modal="true"><div class="mbox"><div class="gnav"><button data-dm="-1" aria-label="‹">‹</button><span id="dp_t"></span><button data-dm="1" aria-label="›">›</button></div><div class="dwk" id="dp_w"></div><div class="dgr" id="dp_g"></div><div class="mact" style="margin-top:14px"><button class="btn out" id="dp_no"></button><button class="btn out" id="dp_now"></button></div><button class="lnk hide" id="dp_cl" style="width:100%;text-align:center;margin-top:8px;color:var(--soft)"></button></div></div>
 <div id="ac" role="dialog" aria-modal="true" aria-labelledby="ac_t"><div class="mbox"><b id="ac_t"></b><p class="note" id="ac_row"></p><div id="ac_l"></div><div class="acnew"><input id="ac_n" type="text" maxlength="30" autocomplete="off"><button class="btn" id="ac_add"></button></div><div class="mact" style="margin-top:12px"><button class="btn out" id="ac_no"></button></div></div></div>
+<div id="bp" role="dialog" aria-modal="true" aria-labelledby="bp_t"><div class="mbox"><b id="bp_t"></b><p class="note" id="bp_sum"></p><div class="sbar" id="bp_bar"><i></i></div><div class="bpnew"><span class="amw"><input id="bp_a" class="am" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><span>kr</span></span><input id="bp_n" type="text" maxlength="30" autocomplete="off"></div><button class="btn" id="bp_add"></button><div id="bp_l"></div><div class="mact" style="margin-top:12px"><button class="btn out" id="bp_no"></button></div></div></div>
 <div id="pk" role="dialog" aria-modal="true"><div class="mbox"><b id="pk_t"></b><input id="pk_q" type="search" autocomplete="off" class="hide"><div id="pk_l"></div><div class="mact" style="margin-top:12px"><button class="btn out" id="pk_no"></button></div></div></div>
 <div id="lo" role="dialog" aria-modal="true"><div class="mbox"><b id="lo_t"></b><div class="ltypes" id="lo_ty"></div><label for="lo_n" id="lo_nl"></label><input id="lo_n" type="text" maxlength="40" autocomplete="off"><label for="lo_b" id="lo_bl"></label><input id="lo_b" type="text" inputmode="decimal"><label for="lo_r" id="lo_rl"></label><input id="lo_r" type="text" inputmode="decimal"><label for="lo_p" id="lo_pl"></label><input id="lo_p" type="text" inputmode="decimal"><p class="note" id="lo_hint" style="margin:6px 0 0"></p><div style="height:14px"></div><div class="mact"><button class="btn out" id="lo_no"></button><button class="btn" id="lo_ok"></button></div><button class="lnk hide" id="lo_del" style="margin-top:10px;width:100%;text-align:center;color:var(--bad)"></button></div></div>
 <div id="hs"><div class="mbox"><b id="hs_t"></b>
@@ -657,7 +692,7 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 <div class="sheet hide" id="h_bk"></div>
 <div class="sheet hide" id="h_ex"><span class="exb" data-i="exBadge"></span><p class="note" data-i="exNote"></p><div class="exa"><button class="btn" id="h_exe" data-i="exEmpty"></button><button class="btn out" data-go="b" data-i="exGo"></button></div></div>
 <div class="sheet">
-<p class="hello" id="h_hi"></p><div class="lbl" id="h_lbl"></div><div class="big" id="h_big"></div><div class="lbl" id="h_day"></div><div class="lbl htodo" id="h_todo"></div>
+<p class="hello" id="h_hi"></p><div class="lbl" id="h_lbl"></div><div class="big" id="h_big"></div><div class="lbl" id="h_day"></div><div class="lbl htodo" id="h_todo"></div><div class="lbl htodo" id="h_use"></div>
 </div>
 <div class="sheet" id="h_pay"><div class="phead"><p class="head" id="hp_t" style="margin:0"></p><button class="lnk" id="hp_all"></button></div><p class="note" id="hp_sum" style="margin:2px 0 6px"></p><div id="hp_list"></div></div>
 <div class="sheet" id="h_year"><div class="yhead"><p class="head" id="y_t" style="margin:0"></p><div class="ynav"><button data-hy="-1" aria-label="‹">‹</button><button data-hy="1" aria-label="›">›</button></div></div><div class="tiles" id="y_tiles"></div><div class="ybars" id="y_bars"></div><div class="keys" id="y_keys"></div><div class="scroll ytable" id="y_sc"><table id="y_tbl"></table></div></div>
@@ -674,7 +709,7 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 <details name="bud" id="d_out"><summary><span><span class="head" data-i="outHead"></span><span class="sub2 dct" id="dc_items"></span></span><span class="sumv" id="sum_out"></span></summary><div id="l_items"></div><div class="addrow"><button class="lnk" data-add="items" data-i="newLine"></button><button class="lnk" data-newcat="items" data-i="newCat"></button></div><p class="swhint hide" id="swh_items"></p></details>
 </div>
 <div class="sheet tint t-var">
-<details name="bud" id="d_var"><summary><span><span class="head" data-i="varHead"></span><span class="sub2 dct" id="dc_vars"></span></span><span class="sumv" id="sum_var"></span></summary><div id="l_vars"></div><div class="addrow"><button class="lnk" data-add="vars" data-i="newLine"></button><button class="lnk" data-newcat="vars" data-i="newCat"></button></div><p class="swhint hide" id="swh_vars"></p></details>
+<details name="bud" id="d_var"><summary><span><span class="head" data-i="varHead"></span><span class="sub2 dct" id="dc_vars"></span><span class="sub2 dct hide" id="du_vars"></span></span><span class="sumv" id="sum_var"></span></summary><div id="l_vars"></div><div class="addrow"><button class="lnk" data-add="vars" data-i="newLine"></button><button class="lnk" data-newcat="vars" data-i="newCat"></button></div><p class="swhint hide" id="swh_vars"></p></details>
 </div>
 <div class="sheet"><div class="split"><div><span data-i="spentL"></span><b id="b_spent"></b></div><div><span data-i="lifeRow"></span><b id="b_life"></b></div></div><div class="srate"><div class="srow"><span id="b_rl"></span><b id="b_rate"></b></div><div class="sgoal" id="b_rgoal"></div><div class="sbar"><i id="b_rbar"></i></div><small id="b_rsub"></small></div>
 </div>
@@ -762,7 +797,7 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 
 <script>
 const $=id=>document.getElementById(id);
-const S={bg:"mist",bgPick:false,rateGoal:30,iskV:0,iskIn:0,iskP:1,taxKom:"",taxKy:false,taxFors:"",taxCol:1,zoom:1,hc:false,lang:"sv",saved:0,buf:3,lifePct:15,adults:1,taxT:32,theme:"auto",toasts:true,sound:true,click:true,motion:true,taxPay:25000,taxMode:"t",taxPct:30,payH:0,payR:0};
+const S={bg:"mist",bgPick:false,rateGoal:30,payday:0,iskV:0,iskIn:0,iskP:1,taxKom:"",taxKy:false,taxFors:"",taxCol:1,zoom:1,hc:false,lang:"sv",saved:0,buf:3,lifePct:15,adults:1,taxT:32,theme:"auto",toasts:true,sound:true,click:true,motion:true,taxPay:25000,taxMode:"t",taxPct:30,payH:0,payR:0};
 let NOW=new Date();
 const MNS=[["Januari","Februari","Mars","April","Maj","Juni","Juli","Augusti","September","Oktober","November","December"],["January","February","March","April","May","June","July","August","September","October","November","December"]];
 const li=()=>S.lang==="sv"?0:1,mn=i=>MNS[li()][i],ms=i=>mn(i).slice(0,3),loc=()=>S.lang==="sv"?"sv-SE":"en-GB";
@@ -783,6 +818,7 @@ const SRC=[["https://www.riksbank.se/sv/press-och-publicerat/nyheter-och-pressme
 
 /* Accounts (see 23-accounts.js), declared here because Budget renders them during startup. */
 let ACC=[],accDirty=false,ACX=null,ACCD={};
+let BP=null,OPENROW="";
 /* Categories per budget section (see 25-categories.js). */
 let CATS={inc:[],items:[],vars:[]},catsDirty=false;
 const ACOL=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--pen)","var(--good)","var(--warn)"];
@@ -790,9 +826,9 @@ const accOf=k=>ACC.find(a=>a.k===k),accCol=k=>ACOL[Math.max(0,ACC.findIndex(a=>a
 /* every UI string: [Swedish, English]; functions take values */
 const T={
 nH:["Översikt","Overview"],nB:["Budget","Budget"],nS:["Sparande","Savings"],nA:["Abonnemang","Subscriptions"],nV:["Lån","Loans"],nAs:["Abonn.","Subs."],nM:["Marknad","Market"],
-ttlH:["Översikt","Overview"],ttlB:["Budget","Budget"],ttlS:["Sparande","Savings"],ttlR:["Guide","Guide"],ttlA:["Abonnemang","Subscriptions"],ttlM:["Marknad","Market"],ttlX:["Skatt","Tax"],ttlC:["Inställningar","Settings"],ttlN:["Version","Version"],verNow:["Nuvarande version","Current version"],verNew:["Det här är nytt","What is new"],takeMe:["Ta mig dit","Take me there"],payResult:["Lön före skatt","Pay before tax"],payHours:["Timmar du jobbat","Hours worked"],payRate:["Timlön, kr","Hourly pay, kr"],payCalc:[(h,r)=>`${h} timmar × ${r} kr`,(h,r)=>`${h} hours × ${r} kr`],spentL:["Spenderat","Spent"],ttHead:["Skattetabell 2026","Tax table 2026"],calcHead:["Räkna på en lön","Calculate a salary"],fPay:["Bruttolön per månad, kr","Gross monthly salary, kr"],modeT:["Skattetabell","Tax table"],modeP:["Skatte-%","Tax %"],fPct:["Skatt, %","Tax, %"],ttExact:[n=>`Enligt Skatteverkets tabell ${n} för 2026, kolumn 1.`,n=>`According to Skatteverket's table ${n} for 2026, column 1.`],ttApprox:["Ungefärligt. Räknat mellan tabellens rader, så det kan skilja några kronor mot lönespecen.","Approximate. Calculated between the table rows, so it can differ a few kronor from your payslip."],ttRange:["Tabellen här räcker från 10 000 till 60 000 kr. För andra löner, välj Skatte-%.","The table here covers 10,000 to 60,000 kr. For other salaries, choose Tax %."],pctNote:["Räknat med den procent du skrev in.","Calculated with the percentage you entered."],ttNote:["Skatteverkets månadstabeller, kolumn 1: lön om du var under 66 år vid årets början. Visas per 1 000 kr. Ditt tabellnummer står på lönespecen.","Skatteverket's monthly tables, column 1: salary if you were under 66 at the start of the year. Shown per 1,000 kr. Your table number is on your payslip."],ttNum:[n=>"Tabell "+n,n=>"Table "+n],ttPay:["Lön","Salary"],ttTax:["Skatt","Tax"],ttLeft:["Kvar","Left"],ttLink:["Hela tabellerna hos Skatteverket","Full tables at Skatteverket"],ttlV:["Lån & skulder","Loans & debt"],ttlU:["Historik","History"],ttlL:["Lön & skatt","Pay & tax"],toolsH:["Verktyg","Tools"],
+ttlH:["Översikt","Overview"],ttlB:["Budget","Budget"],ttlS:["Sparande","Savings"],ttlR:["Guide","Guide"],ttlA:["Abonnemang","Subscriptions"],ttlM:["Marknad","Market"],ttlX:["Skatt","Tax"],ttlC:["Inställningar","Settings"],ttlN:["Version","Version"],verNow:["Nuvarande version","Current version"],verNew:["Det här är nytt","What is new"],takeMe:["Ta mig dit","Take me there"],payResult:["Lön före skatt","Pay before tax"],payHours:["Timmar du jobbat","Hours worked"],payRate:["Timlön, kr","Hourly pay, kr"],payCalc:[(h,r)=>`${h} timmar × ${r} kr`,(h,r)=>`${h} hours × ${r} kr`],spentL:["Utgifter","Expenses"],ttHead:["Skattetabell 2026","Tax table 2026"],calcHead:["Räkna på en lön","Calculate a salary"],fPay:["Bruttolön per månad, kr","Gross monthly salary, kr"],modeT:["Skattetabell","Tax table"],modeP:["Skatte-%","Tax %"],fPct:["Skatt, %","Tax, %"],ttExact:[n=>`Enligt Skatteverkets tabell ${n} för 2026, kolumn 1.`,n=>`According to Skatteverket's table ${n} for 2026, column 1.`],ttApprox:["Ungefärligt. Räknat mellan tabellens rader, så det kan skilja några kronor mot lönespecen.","Approximate. Calculated between the table rows, so it can differ a few kronor from your payslip."],ttRange:["Tabellen här räcker från 10 000 till 60 000 kr. För andra löner, välj Skatte-%.","The table here covers 10,000 to 60,000 kr. For other salaries, choose Tax %."],pctNote:["Räknat med den procent du skrev in.","Calculated with the percentage you entered."],ttNote:["Skatteverkets månadstabeller, kolumn 1: lön om du var under 66 år vid årets början. Visas per 1 000 kr. Ditt tabellnummer står på lönespecen.","Skatteverket's monthly tables, column 1: salary if you were under 66 at the start of the year. Shown per 1,000 kr. Your table number is on your payslip."],ttNum:[n=>"Tabell "+n,n=>"Table "+n],ttPay:["Lön","Salary"],ttTax:["Skatt","Tax"],ttLeft:["Kvar","Left"],ttLink:["Hela tabellerna hos Skatteverket","Full tables at Skatteverket"],ttlV:["Lån & skulder","Loans & debt"],ttlU:["Historik","History"],ttlL:["Lön & skatt","Pay & tax"],toolsH:["Verktyg","Tools"],
 disc:["Uppskattningar. Ingen finansiell rådgivning.","Estimates only. Not financial advice."],pickYear:["Välj år","Pick a year"],
-leftIn:[m=>`Kvar att leva på i ${m}`,m=>`Left to live on in ${m}`],perDay:[(d,n)=>`Ca ${d} per dag i ${n} dagar`,(d,n)=>`About ${d} per day for ${n} days`],overBy:[n=>`Över med ${n}`,n=>`Over by ${n}`],
+leftIn:[m=>`Kvar att leva på i ${m}`,m=>`Left to live on in ${m}`],perDay:[(d,n,to)=>`Ca ${d} per dag i ${n} ${n===1?"dag":"dagar"}${to?" till lönen "+to:""}`,(d,n,to)=>`About ${d} per day for ${n} ${n===1?"day":"days"}${to?" until payday "+to:""}`],overBy:[n=>`Över med ${n}`,n=>`Over by ${n}`],
 needs:["Räkningar","Bills"],fixedL:["Fasta","Fixed"],varL:["Rörliga","Variable"],saving:["Sparande","Saving"],life:["Kvar att leva på","Left to live on"],
 in:["Inkomster","Income"],out:["Fasta utgifter","Fixed expenses"],varOut:["Rörliga utgifter","Variable expenses"],rem:["Kvar att leva på","Left to live on"],totOut:["Summa utgifter","Total expenses"],sRate:["Sparkvot","Savings rate"],totSave:["Totalt sparat","Total saved"],yearT:[y=>`Hela ${y}`,y=>`All of ${y}`],total:["Totalt","Total"],savedIn:[m=>`Sparat i ${m}`,m=>`Saved in ${m}`],ofP:[(s,p)=>`${s} av ${p}`,(s,p)=>`${s} of ${p}`],
 topNow:["Viktigast just nu","Most important right now"],seeAll:["Öppna guiden →","Open the guide →"],exBadge:["Exempel","Example"],exNote:["Siffrorna är påhittade. Ändrar du en av dem blir exemplet din egen budget.","These figures are made up. If you change one, the example becomes your own budget."],exEmpty:["Börja med en tom budget","Start with an empty budget"],exGo:["Öppna budgeten →","Open the budget →"],addBuy:["＋ Lägg till ett köp","＋ Add a purchase"],
@@ -833,7 +869,7 @@ tStop:[m=>`Borttagen från och med ${m}`,m=>`Removed from ${m} onward`],tMoved:[
 amtIn:[m=>`Belopp i ${m}`,m=>`Amount in ${m}`],scOne:["Bara denna månad","This month only"],scFwd:["Från och med nu","From now on"],
 rdT:["Vad vill du göra?","What do you want to do?"],rdEnd:[m=>`Avsluta efter ${m}`,m=>`End after ${m}`],rdEndS:[m=>`Betalningen räknas kvar i ${m}, sedan försvinner den.`,m=>`The payment still counts in ${m}, then it stops.`],rdSkip:[m=>`Hoppa över ${m}`,m=>`Skip ${m}`],rdSkipS:["Bara den här månaden. Den kommer tillbaka sedan.","This month only. It comes back afterward."],rdUn:[m=>`Räkna med ${m} igen`,m=>`Count ${m} again`],rdCont:["Fortsätt som vanligt","Keep it going"],rdContS:["Slutdatumet tas bort.","The end date is removed."],rdKill:["Ta bort helt","Delete completely"],rdKillS:["Försvinner från alla månader, även tidigare.","Disappears from every month, including earlier ones."],
 chSkip:[m=>`Hoppas över i ${m} · tryck för att ändra`,m=>`Skipped in ${m} · tap to change`],chLast:[m=>` · sista ${m}`,m=>` · last ${m}`],tEnd:[m=>`Avslutas efter ${m}`,m=>`Ends after ${m}`],tSkip:[m=>`Hoppar över ${m}`,m=>`Skipping ${m}`],tKill:["Borttagen","Deleted"],tBack:["Återställd","Restored"],short:["Kvartal","Quarter"],yearly:["År","Year"],once:["Engång","One time"],moIn:["In","In"],moOut:["Ut","Out"],moSave:["Spar","Saved"],moLeft:["Kvar","Left"],moName:["Mån","Mon"],motion:["Rörlig bakgrund","Moving background"],
-fAdults:["Antal vuxna i hushållet","Adults in the household"],rateF:["Mål för sparkvot, %","Savings rate goal, %"],bufF:["Buffertmål, antal månader","Buffer goal, months"],lifeF:["Kvar att leva på, minst %","Left to live on, at least %"],hBufSet:["Under 2 månader är kort, riktlinjen är 2–3.","Under 2 months is short; the guideline is 2–3."],hAdults:["Guiden jämför din matbudget med vad Konsumentverket räknar med för så många vuxna.","The guide compares your food budget with what Konsumentverket estimates for this many adults."],hBuf:["Hur många månaders utgifter du vill ha undan för oväntade kostnader. Riktlinjen är 2–3 månader.","How many months of expenses you want set aside for the unexpected. The guideline is 2–3 months."],hLife:["Guiden föreslår aldrig att du sparar så mycket att mindre än så här stor del av inkomsten blir kvar att leva på.","The guide never suggests saving so much that less than this share of your income is left to live on."],hRate:["Hur stor del av inkomsten du vill spara varje månad. Visas som ett mål under Budget.","How much of your income you want to save each month. Shown as a goal under Budget."],hLifeSet:["Under 10 % kvar att leva på gör planer svåra att hålla.","Under 10% left to live on makes plans hard to keep."],
+fAdults:["Antal vuxna i hushållet","Adults in the household"],rateF:["Mål för sparkvot, %","Savings rate goal, %"],payF:["Lönedag, dag i månaden","Payday, day of the month"],hPay:["Kvar per dag räknas fram till nästa lön, och månaden börjar på lönedagen (lönen 25 november hör till december). En helg räknas som fredagen innan. 0 = vanliga månader.","Per day counts until your next pay, and the month starts on payday (pay on 25 November belongs to December). A weekend counts as the Friday before. 0 = calendar months."],bufF:["Buffertmål, antal månader","Buffer goal, months"],lifeF:["Kvar att leva på, minst %","Left to live on, at least %"],hBufSet:["Under 2 månader är kort, riktlinjen är 2–3.","Under 2 months is short; the guideline is 2–3."],hAdults:["Guiden jämför din matbudget med vad Konsumentverket räknar med för så många vuxna.","The guide compares your food budget with what Konsumentverket estimates for this many adults."],hBuf:["Hur många månaders utgifter du vill ha undan för oväntade kostnader. Riktlinjen är 2–3 månader.","How many months of expenses you want set aside for the unexpected. The guideline is 2–3 months."],hLife:["Guiden föreslår aldrig att du sparar så mycket att mindre än så här stor del av inkomsten blir kvar att leva på.","The guide never suggests saving so much that less than this share of your income is left to live on."],hRate:["Hur stor del av inkomsten du vill spara varje månad. Visas som ett mål under Budget.","How much of your income you want to save each month. Shown as a goal under Budget."],hLifeSet:["Under 10 % kvar att leva på gör planer svåra att hålla.","Under 10% left to live on makes plans hard to keep."],
 yourData:["Din data","Your data"],dStore:["Budgeten är gemensam. Alla som har tillgång till sidan ser och ändrar samma siffror.","The budget is shared. Everyone with access to this page sees and edits the same figures."],dOff:["Inte ansluten: inget sparas när sidan stängs.","Not connected: nothing is saved when the page closes."],reset:["Radera all data","Delete all data"],resetAgain:["Tryck igen för att radera allt","Tap again to delete everything"],
 tNeedAmt:["Skriv ett belopp först","Type an amount first"],tSaved:[(a,t)=>`Sparade ${a} · totalt ${t}`,(a,t)=>`Saved ${a} · total ${t}`],tWd:[(a,t)=>`Tog ut ${a} · totalt ${t}`,(a,t)=>`Withdrew ${a} · total ${t}`],tBuf:["Bufferten är klar","Buffer complete"],tStart:["En månads buffert är nådd","One month of buffer reached"],tOver:[(o,m)=>`Över budget med ${o} i ${m}`,(o,m)=>`Over budget by ${o} in ${m}`],tAddExp:[(a,l,m)=>`${a} tillagd · ${l} kvar i ${m}`,(a,l,m)=>`${a} added · ${l} left in ${m}`],tFail:["Kunde inte spara. Kontrollera anslutningen och försök igen.","Could not save. Check your connection and try again."],tRem:["Borttagen","Removed"],tRec:["Fördelningen återställd","Split reset"],tDel:["All data raderades","All data was deleted"],tNotif:["Notiser på","Notifications on"],tDelFail:["Kunde inte radera allt. Försök igen.","Could not delete everything. Try again."],
 pYes:["Gör det ändå","Do it anyway"],pNo:["Avbryt","Cancel"],pWd1T:["Du tar av bufferten","You are dipping into the buffer"],pWd1:[(a,n)=>`Efter uttaget har du ${a} kvar, mindre än en månads räkningar (${n}).`,(a,n)=>`After this you have ${a} left, less than a month of bills (${n}).`],pWd2T:["Du går under buffertmålet","You are going below the buffer target"],pWd2:[t=>`Efter uttaget är du under målet på ${t}.`,t=>`After this you are below your ${t} target.`],pOverT:["Det går över budget","This goes over budget"],pOver:[(o,m)=>`Det här tar dig ${o} över det du har kvar att leva på i ${m}. Flytta hellre köpet till nästa månad.`,(o,m)=>`This puts you ${o} over what you have left to live on in ${m}. Consider moving it to next month.`]
@@ -888,12 +924,12 @@ const startKey=r=>{const[y,m]=r.date.split("-");return y+"_"+m};
 function due(r,y,m){const k=mk(y,m),[sy,sm]=r.date.split("-").map(Number);if(k<startKey(r)||(r.end&&k>=r.end))return false;const n=y*12+m-(sy*12+sm-1);return r.freq==="m"||(r.freq==="q"?n%3===0:n%12===0)}
 function amtOf(r,k){if((r.skip||[]).includes(k))return 0;if(r.over&&r.over[k]!=null)return r.over[k];let v=r.amts[0].a;r.amts.forEach(x=>{if(x.f<=k)v=x.a});return v}
 function rawMonth(y,m){const k=mk(y,m);if(PM[k])return PM[k];const ks=Object.keys(PM).filter(x=>x<k&&Array.isArray(PM[x].split)).sort(),s=ks.length?PM[ks[ks.length-1]].split:null;return{inc:[],items:[],vars:[],...(s?{split:s.map(l=>({...l}))}:{})}}
-function monthData(y,m){const k=mk(y,m),raw=rawMonth(y,m),v={};RW.forEach(t=>{v[t]=[...RULES.filter(r=>r.t===t&&due(r,y,m)).map(r=>({n:r.n,a:amtOf(r,k),rid:r.id,freq:r.freq,date:r.date,end:r.end,skip:(r.skip||[]).includes(k),acc:r.acc||"",done:(r.done||{})[k]||"",cat:r.cat||""})),...raw[t].map((x,i)=>({...x,ix:i}))]});v.y=y;v.m=m;return v}
+function monthData(y,m){const k=mk(y,m),raw=rawMonth(y,m),v={};RW.forEach(t=>{v[t]=[...RULES.filter(r=>r.t===t&&due(r,y,m)).map(r=>({n:r.n,a:amtOf(r,k),rid:r.id,freq:r.freq,date:r.date,end:r.end,skip:(r.skip||[]).includes(k),acc:r.acc||"",done:(r.done||{})[k]||"",cat:r.cat||"",spent:(r.spent||{})[k]||[],...(typeof r.o==="number"?{o:r.o}:{})})),...raw[t].map((x,i)=>({...x,ix:i}))]});v.y=y;v.m=m;return v}
 const isoOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const defDate=()=>isNow()?isoOf(NOW):P.y+"-"+String(P.m+1).padStart(2,"0")+"-01";
+const defDate=()=>P.y===NOW.getFullYear()&&P.m===NOW.getMonth()?isoOf(NOW):P.y+"-"+String(P.m+1).padStart(2,"0")+"-01";
 const newId=()=>"r"+Date.now()+Math.floor(Math.random()*1e3);
 function seedExample(){G=defaultGoals();const d=defaults(),s=isoOf(new Date(NOW.getFullYear(),NOW.getMonth(),1));RULES=[];[["inc",d.inc],["items",d.items],["vars",d.vars]].forEach(([t,a])=>a.forEach(([n,x],i)=>RULES.push({id:"ex"+t+i,t,n,freq:"m",date:s,ds:false,amts:[{f:"0",a:x}],end:null})));PM={};exampleMode=true}
-const cur=()=>monthData(P.y,P.m),nowMd=()=>monthData(NOW.getFullYear(),NOW.getMonth());
+const cur=()=>monthData(P.y,P.m),nowMd=()=>{const c=thisMonth();return monthData(c.y,c.m)};
 const hasData=()=>!exampleMode;
 const DIRTY=new Set(),PEND=new Map();
 /* Saves are batched briefly while typing, and always written before the app closes or refreshes. */
@@ -902,7 +938,7 @@ function cancelSave(key){const e=PEND.get(key);if(e){clearTimeout(e.t);PEND.dele
 function flushSaves(){PEND.forEach(e=>{clearTimeout(e.t);e.fn()});PEND.clear()}
 addEventListener("pagehide",flushSaves);addEventListener("beforeunload",flushSaves);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSaves()});
 const pmDoc=k=>{const w=PM[k];return{kind:"pm",inc:w.inc,items:w.items,vars:w.vars,...(Array.isArray(w.split)?{split:w.split}:{})}};
-const ruleDoc=r=>({kind:"rec",id:r.id,t:r.t,n:r.n,freq:r.freq,date:r.date,ds:!!r.ds,amts:r.amts,end:r.end||null,over:r.over||{},skip:r.skip||[],...(r.acc?{acc:r.acc}:{}),...(r.done&&Object.keys(r.done).length?{done:r.done}:{}),...(r.cat?{cat:r.cat}:{})});
+const ruleDoc=r=>({kind:"rec",id:r.id,t:r.t,n:r.n,freq:r.freq,date:r.date,ds:!!r.ds,amts:r.amts,end:r.end||null,over:r.over||{},skip:r.skip||[],...(r.acc?{acc:r.acc}:{}),...(r.done&&Object.keys(r.done).length?{done:r.done}:{}),...(r.cat?{cat:r.cat}:{}),...(r.spent&&Object.keys(r.spent).length?{spent:r.spent}:{}),...(typeof r.o==="number"?{o:r.o}:{})});
 const DIRTYR=new Set();
 function leaveExample(){if(!exampleMode)return;exampleMode=false;if(!col)return;histMute++;try{col.doc("started").set({kind:"started"}).catch(()=>{});RULES.forEach(r=>col.doc("rec_"+r.id).set(ruleDoc(r)).catch(()=>{}));Object.keys(PM).forEach(k=>col.doc("pm_"+k).set(pmDoc(k)).catch(()=>{}))}finally{histMute--}}
 function editMonth(fn,y=P.y,m=P.m){leaveExample();const k=mk(y,m);if(!PM[k])PM[k]=rawMonth(y,m);fn(PM[k]);if(!col)return;DIRTY.add(k);later("m"+k,()=>{DIRTY.delete(k);if(PM[k])col.doc("pm_"+k).set(pmDoc(k)).catch(()=>toast(t("tFail")))},150)}
@@ -922,10 +958,10 @@ function potIn(k,y,m){const a=new Date(y,m,1).getTime(),b=new Date(y,m+1,1).getT
 function depTs(){const{y,m}=pmSel();return y===NOW.getFullYear()&&m===NOW.getMonth()?Date.now():new Date(y,m,1,12).getTime()}
 const total=()=>S.saved+G.reduce((s,g)=>s+(g.s||0),0)+deps.reduce((s,d)=>s+d.amount,0);
 function range(){return[new Date(P.y,P.m,1).getTime(),new Date(P.y,P.m+1,1).getTime()]}
-const isNow=()=>P.y===NOW.getFullYear()&&P.m===NOW.getMonth();
+const isNow=()=>{const c=thisMonth();return P.y===c.y&&P.m===c.m};
 const dayTs=v=>{if(!v)return Date.now();const x=new Date(v+"T12:00:00").getTime();return new Date(x).toDateString()===new Date().toDateString()?Date.now():x};
 const fmtD=x=>new Date(x).toLocaleDateString(loc());
-const mnavHtml=()=>`<div class="mnav"><button data-mv="-1" aria-label="‹">‹</button><b>${mn(P.m)} ${P.y}</b><button data-mv="1" aria-label="›">›</button></div>${isNow()?"":`<button class="now" data-now><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5h11a5 5 0 0 1 0 10H9"/><path d="M8.5 6 4 10.5 8.5 15"/></svg>${t("toMonth",mn(NOW.getMonth()).toLowerCase())}</button>`}`;
+const mnavHtml=()=>`<div class="mnav"><button data-mv="-1" aria-label="‹">‹</button><b>${mn(P.m)} ${P.y}</b><button data-mv="1" aria-label="›">›</button></div>${isNow()?"":`<button class="now" data-now><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5h11a5 5 0 0 1 0 10H9"/><path d="M8.5 6 4 10.5 8.5 15"/></svg>${t("toMonth",mn(thisMonth().m).toLowerCase())}</button>`}`;
 
 /* Saving is what was actually added that month. */
 function bufHave(){const B=G.filter(g=>g.k==="buf"||/buffert|buffer/i.test(g.n||""));if(!B.length)return total();const keys=new Set(B.map(g=>g.k));return S.saved+B.reduce((s,g)=>s+(g.s||0),0)+deps.filter(d=>!d.pot||keys.has(d.pot)).reduce((s,d)=>s+d.amount,0)}
@@ -956,7 +992,8 @@ function advise(md){
   if(!F.length)F.push(p.inc>0?[t("fCheckT"),t("fCheck")]:[t("fStartT"),t("fStart")]);
   return{p,food,foodTo,subs,subsTo,other,needsTo,saveTo,lifeTo,bufTo,fundTo,bufNow,F};
 }
-function spendOf(y,m){const p=planCalc(monthData(y,m));return{p,used:0,left:p.life}}
+/* Purchases on variable expenses: only what goes over the planned amount lowers what is left to live on. */
+function spendOf(y,m){const md=monthData(y,m),p=planCalc(md),u=varsUse(md);return{p,used:u.over,spent:u.spent,plan:u.plan,left:p.life-u.over}}
 
 /* Recurring payments on Översikt: budget lines that repeat plus subscriptions, the soonest and largest first. */
 
@@ -971,9 +1008,10 @@ function renderPays(){const L=payList(),mon=L.reduce((s,o)=>s+o.a/(o.f==="q"?3:o
   $("hp_list").innerHTML=L.length?show.map((o,i)=>{const k=i;return`<div class="pay" style="--k:${k}"><span class="pn">${esc(o.n||"–")}<small>${o.at?new Date(o.at).toLocaleDateString(loc(),{day:"numeric",month:"short"})+" · ":""}${per(o)}${o.sub?" · "+tx("abonnemang","subscription"):""}</small></span><b>${kr(o.a)}</b></div>`}).join(""):`<p class="note">${tx("Inga återkommande betalningar än. Gör en utgift i Budget återkommande, så syns den här.","No recurring payments yet. Make an expense in Budget repeat and it shows here.")}</p>`}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#hp_all"))go("a")});
 function renderHome(){{const h=new Date().getHours(),g=h>=5&&h<10?tx("God morgon!","Good morning!"):h>=10&&h<17?tx("Hej!","Hi!"):h>=17&&h<23?tx("God kväll!","Good evening!"):tx("Hej, nattuggla!","Hi, night owl!"),dt=new Date().toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long"});$("h_hi").innerHTML=`<b>${g}</b><span>${dt.charAt(0).toUpperCase()+dt.slice(1)}</span>`}
-  const y=NOW.getFullYear(),m=NOW.getMonth(),s=spendOf(y,m),p=s.p,mName=mn(m).toLowerCase(),dim=new Date(y,m+1,0).getDate(),dl=Math.max(1,dim-NOW.getDate()+1),a=advise(monthData(y,m));
+  const{y,m}=thisMonth(),s=spendOf(y,m),p=s.p,mName=mn(m).toLowerCase(),np=payDay()?nextPay():null,dl=np?daysTo(np):Math.max(1,new Date(y,m+1,0).getDate()-NOW.getDate()+1),a=advise(monthData(y,m));
   $("h_lbl").textContent=t("leftIn",mName);$("h_big").textContent=krr(s.left);$("h_big").className="big"+(s.left<0?" er":"");
-  $("h_day").textContent=s.left>=0?t("perDay",krr(s.left/dl),dl):t("overBy",kr(-s.left));
+  $("h_day").textContent=s.left>=0?t("perDay",krr(s.left/dl),dl,np?shortD(isoOf(np)):""):t("overBy",kr(-s.left));
+  $("h_use").innerHTML=s.spent>0?tx(`Använt på rörliga: <b>${krr(s.spent)}</b> av ${krr(s.plan)}`,`Used on variable: <b>${krr(s.spent)}</b> of ${krr(s.plan)}`):"";
   {const d=doneSum(monthData(y,m));$("h_todo").innerHTML=d.n?(d.left>0?tx(`Kvar att föra över i ${mName}: <b>${krr(d.left)}</b>`,`Still to transfer in ${mn(m)}: <b>${krr(d.left)}</b>`):`<span class="ok">✓ ${tx(`Allt är överfört i ${mName}`,`Everything is transferred in ${mn(m)}`)}</span>`):""}
   const f=a.F[0];$("h_top").innerHTML=`<p class="head" style="margin-top:4px">${esc(f[0])}</p><p class="note">${esc(f[1])}</p>`;
   $("h_ex").classList.toggle("hide",hasData());
@@ -998,13 +1036,13 @@ function yearScroll(){const sc=$("y_sc"),th=sc.querySelector("th.cur"),first=sc.
 const fmtA=v=>{const a=Math.round((+v||0)*100)/100;return a?a.toLocaleString("sv-SE",a%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0}):""},parseA=v=>Math.round((+String(v).replace(/[\s\u00a0\u202f]/g,"").replace(",",".")||0)*100)/100;
 function rowHtml(rw,name,amt,i,extra,key){const k=key||`data-ix="${i}"`,ph=t("linePh");return `<div class="lnw"><div class="ln"><input class="nm" type="text" id="${rw}_n${i}" data-rw="${rw}" data-f="n" ${k} value="${esc(name)}" maxlength="40" placeholder="${ph}" aria-label="${ph}"><span class="amw"><input class="am" type="text" inputmode="decimal" id="${rw}_a${i}" data-rw="${rw}" data-f="a" ${k} value="${fmtA(amt)}" placeholder="0" aria-label="kr"><span>kr</span></span><button class="x" data-delrw="${rw}" ${k} aria-label="${t("del")}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>${extra||""}<div class="subslot"></div></div>`}
 function buildSheet(){const md=cur();
-  RW.forEach(rw=>{const one=(r,i)=>{const key=r.rid?`data-rid="${r.rid}"`:`data-ix="${r.ix}"`;const h=rowHtml(rw,r.n,r.a,i,`<div class="rmeta"><button class="grip" data-grip="${rw}" ${key} aria-label="${tx("Dra för att flytta","Drag to move")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6.5" r="1.4"/><circle cx="15" cy="6.5" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="17.5" r="1.4"/><circle cx="15" cy="17.5" r="1.4"/></svg></button><button class="freq ${r.skip?"skip":r.rid?"on":""}" ${r.skip?`data-rdel="${r.rid}"`:`data-rs="${rw}"`} ${key}>${esc(chip(r))}</button>${accChip(rw,r,key)}</div>`,key);return r.done&&rw!=="inc"&&!r.skip?h.replace('<div class="lnw">','<div class="lnw isdone">'):h};
-    $("l_"+rw).innerHTML=groupRows(rw,md[rw],one);md[rw].forEach((r,i)=>{if(r.skip)$(rw+"_a"+i).readOnly=true})});document.querySelectorAll("#b .lnw").forEach(subHintFor)}
+  RW.forEach(rw=>{const one=(r,i)=>{const key=r.rid?`data-rid="${r.rid}"`:`data-ix="${r.ix}"`;const h=rowHtml(rw,r.n,r.a,i,(rw==="vars"?spendBar(r):"")+`<div class="rmeta"><button class="grip" data-grip="${rw}" ${key} aria-label="${tx("Dra för att flytta","Drag to move")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6.5" r="1.4"/><circle cx="15" cy="6.5" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="17.5" r="1.4"/><circle cx="15" cy="17.5" r="1.4"/></svg></button><button class="freq ${r.skip?"skip":r.rid?"on":""}" ${r.skip?`data-rdel="${r.rid}"`:`data-rs="${rw}"`} ${key}>${esc(chip(r))}</button>${accChip(rw,r,key)}${rw==="vars"?buyChip(r,key):""}</div>`,key);return r.done&&rw!=="inc"&&!r.skip?h.replace('<div class="lnw">','<div class="lnw isdone">'):h};
+    $("l_"+rw).innerHTML=groupRows(rw,md[rw],one);md[rw].forEach((r,i)=>{if(r.skip)$(rw+"_a"+i).readOnly=true})});document.querySelectorAll("#b .lnw").forEach(subHintFor);paintOpen()}
 /* Goals can be folded to show just the name. Which ones are folded is remembered on this device. */
 let GF=new Set();try{GF=new Set(JSON.parse(localStorage.getItem("kronkoll.gfold")||"[]"))}catch(e){}
 function toggleGoal(k){GF.has(k)?GF.delete(k):GF.add(k);try{localStorage.setItem("kronkoll.gfold",JSON.stringify([...GF]))}catch(e){}
   const w=document.querySelector(`[data-gfold="${CSS.escape(k)}"]`);if(!w)return;const box=w.closest(".lnw"),f=GF.has(k);box.classList.toggle("folded",f);w.setAttribute("aria-expanded",String(!f));w.setAttribute("aria-label",f?tx("Visa detaljer","Show details"):tx("Dölj detaljer","Hide details"));box.querySelector(".gbody").inert=f}
-function buildGoals(){$("s_goals").innerHTML=G.map(g=>{const f=GF.has(g.k);return`<div class="lnw${f?" folded":""}"><div class="ln g"><input class="nm" type="text" id="goal_${g.k}" data-goal="${g.k}" value="${esc(rowName(g))}" maxlength="40" placeholder="${t("goalPh")}" aria-label="${t("goalPh")}"><button class="gfold" data-gfold="${g.k}" aria-expanded="${!f}" aria-label="${f?tx("Visa detaljer","Show details"):tx("Dölj detaljer","Hide details")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="x" data-gdel="${g.k}" aria-label="${t("del")}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div><div class="gbody"${f?" inert":""}><div><div class="gs"><label for="gs_${g.k}">${t("fSaved")}</label><span class="amw"><input class="am" type="text" inputmode="decimal" id="gs_${g.k}" data-gs="${g.k}" value="${fmtA(g.s||0)}" placeholder="0"><span>kr</span></span></div><div class="gs"><label for="gt_${g.k}">${t("gTarget")}</label><span class="amw"><input class="am" type="text" inputmode="decimal" id="gt_${g.k}" data-gt="${g.k}" value="${fmtA(g.t||0)}" placeholder="${g.k==="buf"?fmtA(planCalc(nowMd()).target)||"0":"0"}"><span>kr</span></span></div></div></div></div>`}).join("")}
+function buildGoals(){$("s_goals").innerHTML=G.map(g=>{const f=GF.has(g.k);return`<div class="lnw${f?" folded":""}"><div class="ln g"><input class="nm" type="text" id="goal_${g.k}" data-goal="${g.k}" value="${esc(rowName(g))}" maxlength="40" placeholder="${t("goalPh")}" aria-label="${t("goalPh")}"><button class="gfold" data-gfold="${g.k}" aria-expanded="${!f}" aria-label="${f?tx("Visa detaljer","Show details"):tx("Dölj detaljer","Hide details")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="x" data-gdel="${g.k}" aria-label="${t("del")}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div><div class="gbody"${f?" inert":""}><div><div class="gprog" id="gp_${g.k}"></div><div class="gs"><label for="gs_${g.k}">${t("fSaved")}</label><span class="amw"><input class="am" type="text" inputmode="decimal" id="gs_${g.k}" data-gs="${g.k}" value="${fmtA(g.s||0)}" placeholder="0"><span>kr</span></span></div><div class="gs"><label for="gt_${g.k}">${t("gTarget")}</label><span class="amw"><input class="am" type="text" inputmode="decimal" id="gt_${g.k}" data-gt="${g.k}" value="${fmtA(g.t||0)}" placeholder="${g.k==="buf"?fmtA(planCalc(nowMd()).target)||"0":"0"}"><span>kr</span></span></div></div></div></div>`}).join("")}
 /* One deposit or withdrawal as a row with a delete cross (used in Budget and Savings). */
 const depRow=d=>`<div class="dep${d.id===depNew?" new":""}"><span>${d.amount<0?"−":"＋"} ${kr(Math.abs(d.amount))} <span class="lbl">${fmtD(d.at)} ${esc([d.potN,d.note].filter(Boolean).join(" · "))}</span></span><button class="x" data-del="${d.id}" aria-label="${t("del")}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>`;
 let depNew=null;
@@ -1014,7 +1052,7 @@ function renderBudgetDeps(){const[a,b]=range(),list=deps.filter(d=>d.at>=a&&d.at
   $("b_deps_n").textContent=list.length?(net<0?"−":"＋")+" "+kr(Math.abs(net)):"";
   $("b_deps_l").innerHTML=list.map(depRow).join("")||`<p class="note">${tx("Inget sparat eller uttaget den här månaden än.","Nothing saved or withdrawn this month yet.")}</p>`}
 function renderBudget(){
-  renderBudgetDeps();renderAccounts();renderDoneCounts();swipeHints();
+  renderBudgetDeps();renderAccounts();renderDoneCounts();renderUseHead();swipeHints();
   const p=planCalc(cur()),ae=document.activeElement;
   $("b_per").innerHTML=mnavHtml();$("sum_inc").textContent=kr(p.inc);$("sum_out").textContent=kr(p.fixed);$("sum_var").textContent=kr(p.vars);
   const sp=spendOf(P.y,P.m);$("b_spent").textContent=krr(p.needs+sp.used);{const r=p.inc>0?p.save/p.inc*100:null;$("b_rl").textContent=tx("Sparkvot","Savings rate");$("b_rate").textContent=r==null?"–":r.toLocaleString(loc(),{maximumFractionDigits:r<10&&r>-10?1:0})+" %";$("b_rate").className=r!=null&&r<0?"er":"";const goal=Math.min(100,Math.max(1,S.rateGoal||30)),hit=r!=null&&r>=goal;$("b_rbar").style.width=Math.max(0,Math.min(100,(r||0)/goal*100))+"%";$("b_rbar").parentElement.classList.toggle("hit",hit);$("b_rgoal").textContent=tx(`Mål ${goal} %`,`Goal ${goal}%`);$("b_rsub").textContent=p.inc>0?(hit?tx(`Målet är nått. ${kr(p.save)} sparat av ${kr(p.inc)} i inkomster.`,`Goal reached. ${kr(p.save)} saved of ${kr(p.inc)} income.`):tx(`${kr(p.save)} sparat · ${krr(p.inc*goal/100-p.save)} kvar till målet`,`${kr(p.save)} saved · ${krr(p.inc*goal/100-p.save)} left to the goal`)):tx("Lägg in inkomster för att se sparkvoten","Add income to see the savings rate")}$("b_life").textContent=krr(sp.left);$("b_life").className=sp.left<0?"er":"";
@@ -1027,13 +1065,17 @@ function renderSaving(){
   const g=SG?G.find(z=>z.k===SG):null;if(!g)SG="";
   const got=g?(g.s||0)+deps.filter(d=>(d.pot||"")===g.k).reduce((s,d)=>s+d.amount,0):bal,tg=g?(g.t||(g.k==="buf"?goal:0)):goal;
   $("s_lbl").textContent=g?potName(g):t("totSaved");$("s_big").textContent=kr(got);
-  $("s_chips").setAttribute("aria-label",tx("Visa sparande för","Show savings for"));$("s_chips").innerHTML=[null,...G].map(x=>{const k=x?x.k:"",on=k===SG;return`<button class="chip ${on?"on":""}" data-sg="${esc(k)}" aria-pressed="${on}">${esc(x?potName(x):tx("Allt","All"))}</button>`}).join("");{const c=$("s_chips").querySelector(".on");if(c&&$("s_chips").scrollWidth>$("s_chips").clientWidth)$("s_chips").scrollLeft=Math.max(0,c.offsetLeft-$("s_chips").offsetLeft-40)}
+  $("s_chips").setAttribute("aria-label",tx("Visa sparande för","Show savings for"));{const box=$("s_chips"),h=[null,...G].map(x=>{const k=x?x.k:"",on=k===SG;return`<button class="chip ${on?"on":""}" data-sg="${esc(k)}" aria-pressed="${on}">${esc(x?potName(x):tx("Allt","All"))}</button>`}).join("");
+    /* Redraw only when something changed, and only jump to the chosen chip when the choice changed, so a save does not reset the scroll. */
+    if(box._h!==h){const sl=box.scrollLeft;box.innerHTML=h;box._h=h;box.scrollLeft=sl}
+    if(box._sg!==SG){box._sg=SG;const c=box.querySelector(".on");if(c&&box.scrollWidth>box.clientWidth)box.scrollLeft=Math.max(0,c.offsetLeft-box.offsetLeft-40)}}
   $("s_bar").style.width=Math.max(0,Math.min(100,tg?got/tg*100:0))+"%";$("s_goal").textContent=!tg?(g?t("gNoT"):""):!g?t("ofBuf",pc(Math.max(0,got)/tg),kr(tg)):got>=tg?t("gDone",kr(tg)):t("gProg",pc(Math.max(0,got)/tg),kr(tg),kr(tg-got));
   $("s_month").textContent=mn(P.m)+": "+kr(mSum);
   const perM=MNS[0].map((_,i)=>deps.filter(d=>{const x=new Date(d.at);return x.getFullYear()===P.y&&x.getMonth()===i}).reduce((s,d)=>s+d.amount,0)),mx=Math.max(1,...perM);
   $("s_cols").innerHTML=perM.map((v,i)=>`<div><i style="height:${Math.max(0,Math.round(v/mx*(WIDE.matches?132:66)))}px${i===P.m?";background:var(--c2)":""}" title="${ms(i)}: ${kr(v)}"></i>${ms(i)[0]}</div>`).join("");
   $("s_cnt").textContent=list.length||"";
   $("s_list").innerHTML=list.slice(0,60).map(depRow).join("")||`<p class="note">${t("none")}</p>`;
+  paintGoalProg(goal);chipFade();
 }
 /* Private guide: runs entirely on the phone, from the numbers in the budget. */
 const goalAmount=g=>(g.s||0)+deps.filter(d=>(d.pot||"")===g.k).reduce((s,d)=>s+d.amount,0),tx=(a,b)=>li()?b:a,dayNo=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
@@ -1129,6 +1171,7 @@ const THEMES=[["midnatt","Midnattssol","Midnight Sun","Lila kväll med varma ton
 const TCOL={"midnatt":["#6a3fc0","#e0566f","#f59a3c"],"skog":["#1f6b47","#6ea832","#c79a2e"],"hav":["#49b4d8","#62d6c0","#9dc3f0"],"norrsken":["#7a3ff0","#12d8a0","#2f9cf0"],"korsbar":["#f28bb0","#f6b4a0","#c79ae8"]};
 /* Add a new entry at the top whenever the app changes. "to" says where Take me there should go. */
 const CHANGELOG=[
+{v:"4.5",d:"30 nov 2026",i:[["b","#l_vars",["Köp på rörliga utgifter","Purchases on variable expenses"],["Öppna en rörlig utgift, till exempel Mat, och tryck Köp. Skriv beloppet när du har handlat, så ser du hur mycket som är använt och kvar. Bara det som går över planen minskar Kvar att leva på.","Open a variable expense, for example Food, and tap Purchases. Enter the amount after you shop to see what is used and left. Only what goes over the plan lowers Left to live on."]],["c","#f_payday",["Lönedag","Payday"],["Ange din lönedag under Inställningar. Översikt räknar då kvar per dag fram till nästa lön, och månaden börjar på lönedagen.","Set your payday in Settings. Overview then counts per day until your next pay, and the month starts on payday."]],["b","#l_items",["Kortare rader och egen ordning","Shorter rows and your own order"],["Raderna i Budget är en rad tills du trycker på dem. Dra i greppet ⠿ för att ändra ordningen, en linje visar var raden hamnar. Spenderat heter nu Utgifter.","Budget rows are one line until you tap them. Drag the ⠿ grip to change the order; a line shows where the row lands. Spent is now called Expenses."]],["s","#s_goals",["Hur långt målen har kommit","How far goals have come"],["Varje sparmål visar en stapel och när det är klart om du fortsätter spara som de senaste tre månaderna.","Each savings goal shows a bar and when it is done if you keep saving like the last three months."]]]},
 {v:"4.4",d:"30 nov 2026",i:[["b","#l_items",["Kategorier","Categories"],["Tryck på Ny kategori under Inkomster, Fasta eller Rörliga och ge den ett namn. Dra en rad i greppet ⠿ för att flytta den dit. Kategorier kan fällas ihop och visar antal och summa.","Tap New category under Income, Fixed or Variable and name it. Drag a row by its ⠿ grip to move it there. Categories fold and show count and total."]],["b","#l_items",["Svep för Överfört","Swipe for Transferred"],["Svep en fast eller rörlig utgift åt höger när pengarna är flyttade. Den hamnar i Överfört längst ner. Svep igen för att flytta tillbaka. På dator drar du den till Överfört.","Swipe a fixed or variable expense to the right once the money is moved. It goes to Transferred at the bottom. Swipe again to move it back. On a computer, drag it to Transferred."]]]},
 {v:"4.3",d:"27 nov 2026",i:[["b","#l_items",["Överfört","Transferred"],["Under varje fast och rörlig utgift kan du bocka av Överfört när pengarna är flyttade. Rubriken visar hur många som är klara, och Översikt visar vad som är kvar att föra över. Varje ny månad börjar oavbockad.","Under each fixed and variable expense you can tick Transferred once the money is moved. The header shows how many are done, and Overview shows what is left to transfer. Each new month starts unticked."]],["b","#acc_btn",["Bocka av flyttar","Tick off moves"],["Flyttarna på lönedagen under Konton kan också bockas av.","The payday moves under Accounts can be ticked off too."]]]},
 {v:"4.2",d:"21 nov 2026",i:[["b","#b_spent",["Avrundade summor","Rounded totals"],["Spenderat och Kvar att leva på visas i hela kronor, även när raderna har ören.","Spent and Left to live on show whole kronor, even when rows have öre."]],["b","#l_items",["Längre namn får plats","Longer names fit"],["Beloppsfältet är bara så brett som beloppet, så namn som Liseberg julmarknad syns hela.","The amount field is only as wide as the amount, so names like Liseberg julmarknad show in full."]],["b","#l_items",["Konton","Accounts"],["Under en inkomst eller utgift väljer du vilket konto pengarna kommer in på eller dras från. Knappen Konton i titelraden visar vad som ska finnas på varje konto och vad du ska flytta på lönedagen.","Under an income or expense you choose which account the money comes into or leaves from. The Accounts button in the title bar shows what needs to be on each account and what to move on payday."]],["b","#l_items",["Belopp med ören","Amounts with öre"],["Du kan skriva belopp med två decimaler, till exempel 249,50.","You can enter amounts with two decimals, for example 249.50."]]]},
@@ -1182,12 +1225,12 @@ function renderSettings(){
 function applyTheme(){S.theme==="auto"?document.documentElement.removeAttribute("data-theme"):document.documentElement.setAttribute("data-theme",S.theme)}
 const setF=(k,l,h)=>`<div class="set"><label for="f_${k}">${t(l)}<small id="fh_${k}">${t(h)}</small></label><input id="f_${k}" type="number" inputmode="decimal" data-s="${k}" value="${S[k]}" aria-describedby="fh_${k}"></div>`;
 function build(){
-  $("set_in").innerHTML=setF("adults","fAdults","hAdults")+setF("buf","bufF","hBuf")+setF("lifePct","lifeF","hLife")+setF("rateGoal","rateF","hRate");
+  $("set_in").innerHTML=setF("adults","fAdults","hAdults")+setF("buf","bufF","hBuf")+setF("lifePct","lifeF","hLife")+setF("rateGoal","rateF","hRate")+setF("payday","payF","hPay");
   buildSheet();buildGoals();
 }
 function applyLang(){document.documentElement.lang=S.lang;document.querySelectorAll(".langs [data-lang]").forEach(b=>{b.classList.toggle("sel",b.dataset.lang===S.lang);b.setAttribute("aria-pressed",b.dataset.lang===S.lang)});if($("empty"))$("empty").textContent=tx("Börja med en tom budget","Start with an empty budget");document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=t(e.dataset.i)});document.querySelectorAll("[data-p]").forEach(e=>{e.placeholder=t(e.dataset.p)});$("reset").textContent=t("reset");build();render();if(typeof fitNav==="function")fitNav()}
 function render(){guideDot();$("ttl").textContent=t("ttl"+tab.toUpperCase());renderHome();renderBudget();renderSaving();renderTax();renderResults();renderSubs();renderLoans();renderIsk();renderHist();renderBk();renderMarket();renderSettings();renderPay();renderVersion();renderHold();FX.sync(planCalc(nowMd()))}
-function persist(){if(!col)return;later("plan",()=>col.doc("plan").set({bg2:S.bgPick?S.bg:null,rateGoal:S.rateGoal,iskV:S.iskV,iskIn:S.iskIn,iskP:S.iskP,taxKom:S.taxKom,taxKy:S.taxKy,taxFors:S.taxFors,taxCol:S.taxCol,zoom:S.zoom,hc:S.hc,lang:S.lang,saved:S.saved,buf:S.buf,lifePct:S.lifePct,adults:S.adults,taxT:S.taxT,taxPay:S.taxPay,taxPct:S.taxPct,taxMode:S.taxMode,payH:S.payH,payR:S.payR,theme:S.theme,toasts:S.toasts,motion:S.motion,sound:S.sound,click:S.click,recV:S.recV||0}).catch(()=>{}),150)}
+function persist(){if(!col)return;later("plan",()=>col.doc("plan").set({bg2:S.bgPick?S.bg:null,rateGoal:S.rateGoal,payday:S.payday,iskV:S.iskV,iskIn:S.iskIn,iskP:S.iskP,taxKom:S.taxKom,taxKy:S.taxKy,taxFors:S.taxFors,taxCol:S.taxCol,zoom:S.zoom,hc:S.hc,lang:S.lang,saved:S.saved,buf:S.buf,lifePct:S.lifePct,adults:S.adults,taxT:S.taxT,taxPay:S.taxPay,taxPct:S.taxPct,taxMode:S.taxMode,payH:S.payH,payR:S.payR,theme:S.theme,toasts:S.toasts,motion:S.motion,sound:S.sound,click:S.click,recV:S.recV||0}).catch(()=>{}),150)}
 const yrOpen=()=>$("yrs").classList.contains("on");
 function closeYears(){$("yrs").classList.remove("on")}
 addEventListener("scroll",()=>{if(yrOpen())closeYears()},{passive:true});
@@ -1207,7 +1250,7 @@ document.addEventListener("input",e=>{const x=e.target;
   if(x.dataset.gt){const g=G.find(z=>z.k===x.dataset.gt);if(g){g.t=Math.max(0,parseA(x.value));saveGoals();renderSaving()}return}
   if(x.dataset.gs){const g=G.find(z=>z.k===x.dataset.gs);if(g){g.s=Math.max(0,parseA(x.value));saveGoals();render()}return}
   if(x.dataset.goal){const g=G.find(z=>z.k===x.dataset.goal);if(g){g.n=x.value;saveGoals();buildSheet();render()}return}
-  if(x.dataset.s){const k=x.dataset.s;S[k]=+x.value||0;if(["saved","buf","lifePct","adults","rateGoal"].includes(k))persist();render()}
+  if(x.dataset.s){const k=x.dataset.s;S[k]=+x.value||0;if(["saved","buf","lifePct","adults","rateGoal","payday"].includes(k))persist();if(k==="payday"){P=thisMonth();buildSheet()}render()}
   else if(x.dataset.rw){const rw=x.dataset.rw,f=x.dataset.f,v=f==="a"?Math.max(0,parseA(x.value)):x.value;
     if(x.dataset.rid){const r=ruleById(x.dataset.rid),k=mk(P.y,P.m);if(r){if(f==="n")r.n=v;else setForward(r,k,v);saveRule(r)}}
     else{const i=+x.dataset.ix;editMonth(md=>{if(md[rw][i])md[rw][i][f]=v})}render()}});
@@ -1284,11 +1327,16 @@ function hone(id,b,a){
     const sa=a.skip||[],sb=b.skip||[];if(sa.length>sb.length){const k=sa.find(x=>!sb.includes(x));return["del",tx(`Tog bort ${n} i ${hmon("pm_"+k)}`,`Removed ${n} in ${hmon("pm_"+k)}`)]}if(sa.length<sb.length)return["add",tx(`${n} tillbaka`,`${n} back`)];
     if(a.n!==b.n)return["edit",tx(`Bytte namn: ${hname(b.n)} → ${n}`,`Renamed: ${hname(b.n)} → ${n}`)];
     if(!hsame(a.amts,b.amts)||!hsame(a.over,b.over)){const v=x=>{try{return amtOf({...x,skip:[]},kNow)}catch(e){return 0}};return["edit",tx(`${n}: ${kr(v(b))} → ${kr(v(a))}`,`${n}: ${kr(v(b))} → ${kr(v(a))}`)]}
+    {const sp=x=>Object.values(x.spent||{}).flat().reduce((s,y)=>s+(+y.a||0),0),d=sp(a)-sp(b);if(d)return[d>0?"add":"del",d>0?tx(`Köp på ${n}: ${kr(d)}`,`Purchase on ${n}: ${kr(d)}`):tx(`Tog bort ett köp på ${n}`,`Removed a purchase on ${n}`)]}
+    if(!hsame(a.done||{},b.done||{}))return["edit",Object.keys(a.done||{}).length>Object.keys(b.done||{}).length?tx(`${n} överfört`,`${n} transferred`):tx(`${n} inte överfört`,`${n} not transferred`)];
+    if((a.acc||"")!==(b.acc||""))return["edit",tx(`Bytte konto för ${n}`,`Changed the account for ${n}`)];
+    if((a.cat||"")!==(b.cat||"")||a.o!==b.o)return["edit",tx(`Flyttade ${n}`,`Moved ${n}`)];
     return["edit",tx(`Ändrade när ${n} betalas`,`Changed when ${n} is paid`)]}
   if(id.startsWith("pm_")){const mo=hmon(id),out=[];["inc","items","vars"].forEach(tp=>{const B=((b||{})[tp]||[]),A=((a||{})[tp]||[]),bn=B.map(x=>x.n),an=A.map(x=>x.n);
       A.forEach(x=>{if(!bn.includes(x.n))out.push(["add",tx(`La till ${hname(x.n)} i ${mo}`,`Added ${hname(x.n)} in ${mo}`)])});
       B.forEach(x=>{if(!an.includes(x.n))out.push(["del",tx(`Tog bort ${hname(x.n)} i ${mo}`,`Removed ${hname(x.n)} in ${mo}`)])});
-      A.forEach(x=>{const o=B.find(z=>z.n===x.n);if(o&&o.a!==x.a)out.push(["edit",tx(`${hname(x.n)}: ${kr(o.a)} → ${kr(x.a)} i ${mo}`,`${hname(x.n)}: ${kr(o.a)} → ${kr(x.a)} in ${mo}`)])})});
+      A.forEach(x=>{const o=B.find(z=>z.n===x.n);if(o&&o.a!==x.a)out.push(["edit",tx(`${hname(x.n)}: ${kr(o.a)} → ${kr(x.a)} i ${mo}`,`${hname(x.n)}: ${kr(o.a)} → ${kr(x.a)} in ${mo}`)])});
+      A.forEach(x=>{const o=B.find(z=>z.n===x.n);if(!o)return;const sp=y=>(y.spent||[]).reduce((s,z)=>s+(+z.a||0),0),d=sp(x)-sp(o);if(d)out.push([d>0?"add":"del",d>0?tx(`Köp på ${hname(x.n)}: ${kr(d)}`,`Purchase on ${hname(x.n)}: ${kr(d)}`):tx(`Tog bort ett köp på ${hname(x.n)}`,`Removed a purchase on ${hname(x.n)}`)])})});
     return out[0]||["edit",tx(`Ändrade budgeten för ${mo}`,`Changed the budget for ${mo}`)]}
   if(id.startsWith("dep_")){const v=(a||b),amt=v.amount||0,pot=v.pot?potName({k:v.pot,n:v.potN||""}):"";if(!b)return["add",amt<0?tx(`Tog ut ${kr(-amt)}${pot?" från "+pot:""}`,`Withdrew ${kr(-amt)}${pot?" from "+pot:""}`):tx(`Sparade ${kr(amt)}${pot?" till "+pot:""}`,`Saved ${kr(amt)}${pot?" to "+pot:""}`)];if(!a)return["del",tx(`Tog bort sparandet på ${kr(Math.abs(amt))}`,`Removed savings of ${kr(Math.abs(amt))}`)];return["edit",tx("Ändrade ett sparande","Changed a saving")]}
   if(id==="goals"){const B=(b&&b.list)||[],A=(a&&a.list)||[],nm=g=>rowName(g)||tx("sparmål","goal");const ad=A.find(g=>!B.some(x=>x.k===g.k)),rm=B.find(g=>!A.some(x=>x.k===g.k));if(ad)return["add",tx(`Nytt sparmål: ${nm(ad)}`,`New goal: ${nm(ad)}`)];if(rm)return["del",tx(`Tog bort sparmålet ${nm(rm)}`,`Removed the goal ${nm(rm)}`)];const ch=A.find(g=>{const o=B.find(x=>x.k===g.k);return o&&!hsame(o,g)});return["edit",ch?tx(`Ändrade sparmålet ${nm(ch)}`,`Changed the goal ${nm(ch)}`):tx("Ändrade sparmål","Changed goals")]}
@@ -1461,7 +1509,7 @@ $("rs_no").onclick=closeRS;$("rs").addEventListener("click",e=>{if(e.target===$(
 $("rs_ok").onclick=()=>{if(!RS)return;const{rw,rid,ix,f}=RS,d=f==="o"?"":$("rs_d").value,k=mk(P.y,P.m);if((f==="q"||f==="y")&&!d){toast(t("needDate"));return}
   const place=(n,a,dt)=>{const at=dt?dt.split("-").map(Number):[P.y,P.m+1],y=at[0],m=at[1]-1,row={n,a,...(dt?{d:dt}:{})};editMonth(md=>md[rw].push(row),y,m);if(y!==P.y||m!==P.m)toast(t("tMoved",mn(m).toLowerCase()))};
   if(rid){const r=ruleById(rid);if(!r)return closeRS();if(f==="o"){const a=amtOf(r,k),n=r.n;ruleStop(r,k);place(n,a,d)}else{const v=parseA($("rs_a").value);if(v!==amtOf(r,k)||(RS.sc==="fwd"&&r.over&&r.over[k]!=null)){if(RS.sc==="one")r.over={...(r.over||{}),[k]:v};else setForward(r,k,v)}r.freq=f;if(d){r.date=d;r.ds=true}else if(f==="m")r.ds=false;saveRule(r)}}
-  else{const raw=rawMonth(P.y,P.m),x=raw[rw][ix];if(!x)return closeRS();if(f==="o"){const[dy,dm]=d?d.split("-").map(Number):[P.y,P.m+1];if(dy===P.y&&dm-1===P.m)editMonth(md=>{if(d)md[rw][ix].d=d;else delete md[rw][ix].d});else{editMonth(md=>{md[rw].splice(ix,1)});place(x.n,x.a,d)}}else{editMonth(md=>{md[rw].splice(ix,1)});newRule(rw,x.n,x.a,f,d||defDate(),!!d)}}
+  else{const raw=rawMonth(P.y,P.m),x=raw[rw][ix];if(!x)return closeRS();if(f==="o"){const[dy,dm]=d?d.split("-").map(Number):[P.y,P.m+1];if(dy===P.y&&dm-1===P.m)editMonth(md=>{if(d)md[rw][ix].d=d;else delete md[rw][ix].d});else{editMonth(md=>{md[rw].splice(ix,1)});place(x.n,x.a,d)}}else{editMonth(md=>{md[rw].splice(ix,1)});const r=newRule(rw,x.n,x.a,f,d||defDate(),!!d),k=mk(P.y,P.m);if(x.acc)r.acc=x.acc;if(x.cat)r.cat=x.cat;if(typeof x.o==="number")r.o=x.o;if(x.done)r.done={[k]:x.done};if(x.spent&&x.spent.length)r.spent={[k]:x.spent};saveRule(r)}}
   closeRS();buildSheet();render()};
 let depBusy=false;
 async function addDep(sign,row){if(depBusy)return;
@@ -1485,7 +1533,7 @@ document.addEventListener("click",e=>{
   if(g){go(g.dataset.go);if(g.dataset.to)setTimeout(()=>focusTo(g.dataset.to),60);return}
   const yt=e.target.closest(".mnav b");if(yt){if(yrOpen())closeYears();else openYears(yt);return}
   const yr=e.target.closest("[data-yr]");
-  if(yr){P.y=+yr.dataset.yr;if(P.y===NOW.getFullYear())P.m=NOW.getMonth();closeYears();refreshMonth();return}
+  if(yr){P.y=+yr.dataset.yr;{const c=thisMonth();if(P.y===c.y)P.m=c.m}closeYears();refreshMonth();return}
   if(yrOpen()&&!e.target.closest("#yrs"))closeYears();
   const pk=e.target.closest("[data-pk]");if(pk){potPicked=true;$("s_pot").value=pk.dataset.pk;$("s_pot_t").textContent=$("s_pot").selectedOptions[0].text;$("ps").classList.remove("on");return}
   const tt=e.target.closest("[data-tt]");if(tt){S.taxT=Math.min(42,Math.max(29,S.taxT+ +tt.dataset.tt));persist();renderTax();return}
@@ -1497,7 +1545,7 @@ document.addEventListener("click",e=>{
   const hy=e.target.closest("[data-hy]");if(hy){HY+=+hy.dataset.hy;renderYear();yearScroll();return}
   const jm=e.target.closest("[data-jump]");if(jm){P={y:HY,m:+jm.dataset.jump};refreshMonth();go("b");return}
   const mv=e.target.closest("[data-mv]");if(mv){const d=new Date(P.y,P.m+ +mv.dataset.mv,1);P={y:d.getFullYear(),m:d.getMonth()};refreshMonth();return}
-  if(e.target.closest("[data-now]")){P={y:NOW.getFullYear(),m:NOW.getMonth()};refreshMonth();return}
+  if(e.target.closest("[data-now]")){P=thisMonth();refreshMonth();return}
   const ad=e.target.closest("[data-add]");
   if(ad){const rw=ad.dataset.add,c=ad.dataset.incat;editMonth(md=>md[rw].push(c?{n:"",a:0,cat:c}:{n:"",a:0}));if(c){CF.delete(rw+"|"+c);saveCF()}buildSheet();render();const f=document.querySelector(`[data-rw="${rw}"][data-f="n"][data-ix="${rawMonth(P.y,P.m)[rw].length-1}"]`);if(f)f.focus();return}
   const rs=e.target.closest("[data-rs]");if(rs){openRS(rs.dataset.rs,rs.dataset.rid,rs.dataset.ix);return}
@@ -1595,7 +1643,7 @@ seedExample();applyTheme();applyLang();let startTab="h";try{const s=sessionStora
   const fonts=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]):Promise.resolve();
   fonts.then(()=>setTimeout(()=>requestAnimationFrame(show),Math.max(0,(still?0:720)-performance.now())));setTimeout(show,1800)})();
 setInterval(guideDot,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)guideDot()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const d=new Date(),same=d.getMonth()===NOW.getMonth()&&d.getFullYear()===NOW.getFullYear();NOW=d;if(same){render();return}P={y:d.getFullYear(),m:d.getMonth()};refreshMonth()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const was=thisMonth();NOW=new Date();const b=thisMonth();if(was.y===b.y&&was.m===b.m){render();return}P=b;refreshMonth()});
 /* One shared household budget, so both people see the same figures. The page works without storage. */
 (async()=>{try{
   const db=await claude.use("db");if(!db)return;
@@ -1607,8 +1655,8 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
     if(!checked&&!snap.metadata.fromCache){checked=true;if(snap.empty)importOld().catch(()=>{})}
     const keep={};DIRTY.forEach(k=>{if(PM[k])keep[k]=PM[k]});const keepR=RULES.filter(r=>DIRTYR.has(r.id)),real=snap.docs.some(d=>/^(pm|rec|dep|exp|hold|sub|loan)_|^started$/.test(d.id)),ex=exampleMode&&!real;if(!ex){exampleMode=false;PM={};RULES=[]}deps=[];HOLD=[];SL=[];LO=[];allIds=snap.docs.map(d=>d.id);const old=S.lang;let sawGoals=false;const MIG=[];
     snap.docs.forEach(d=>{const v=d.data()||{};
-      if(d.id==="plan"){["saved","buf","lifePct","adults","taxT","taxPay","taxPct","payH","payR","taxCol","zoom","iskV","iskIn","iskP","rateGoal"].forEach(k=>{if(typeof v[k]==="number")S[k]=v[k]});["taxKom","taxFors"].forEach(k=>{if(typeof v[k]==="string")S[k]=v[k]});if(v.bg2==="mist"||v.bg2==="lines"){S.bg=v.bg2;S.bgPick=true}["taxKy","hc"].forEach(k=>{if(typeof v[k]==="boolean")S[k]=v[k]});applyRead();if(v.taxMode==="t"||v.taxMode==="p")S.taxMode=v.taxMode;if(typeof v.theme==="string")S.theme=v.theme;if(typeof v.toasts==="boolean")S.toasts=v.toasts;if(typeof v.sound==="boolean")S.sound=v.sound;if(typeof v.click==="boolean")S.click=v.click;if(typeof v.motion==="boolean"){S.motion=v.motion;FX.setMotion()}if(typeof v.recV==="number")S.recV=v.recV;if(v.lang==="sv"||v.lang==="en")S.lang=v.lang}
-      else if(v.kind==="pm"){const rows=a=>Array.isArray(a)?a.filter(i=>i&&typeof i.a==="number").map(i=>({n:String(i.n||""),a:i.a,...(i.d?{d:String(i.d)}:{}),...(i.acc?{acc:String(i.acc)}:{}),...(i.done?{done:String(i.done)}:{}),...(i.cat?{cat:String(i.cat)}:{})})):[];let its=rows(v.items),vr=rows(v.vars);if(!Array.isArray(v.vars)){vr=its.filter(i=>VARS.test(i.n));its=its.filter(i=>!VARS.test(i.n))}const inc=Array.isArray(v.inc)?rows(v.inc):[["Jobb",+v.job||0],["CSN",+v.csn||0]].filter((r,i)=>r[1]>0||i===0).map(([n,a])=>({n,a}));PM[d.id.slice(3)]={inc,items:its,vars:vr,...(Array.isArray(v.split)?{split:v.split.filter(l=>l&&typeof l.a==="number").map(l=>({k:String(l.k||""),n:String(l.n||""),a:l.a}))}:{})}}
+      if(d.id==="plan"){["saved","buf","lifePct","adults","taxT","taxPay","taxPct","payH","payR","taxCol","zoom","iskV","iskIn","iskP","rateGoal","payday"].forEach(k=>{if(typeof v[k]==="number")S[k]=v[k]});["taxKom","taxFors"].forEach(k=>{if(typeof v[k]==="string")S[k]=v[k]});if(v.bg2==="mist"||v.bg2==="lines"){S.bg=v.bg2;S.bgPick=true}["taxKy","hc"].forEach(k=>{if(typeof v[k]==="boolean")S[k]=v[k]});applyRead();if(v.taxMode==="t"||v.taxMode==="p")S.taxMode=v.taxMode;if(typeof v.theme==="string")S.theme=v.theme;if(typeof v.toasts==="boolean")S.toasts=v.toasts;if(typeof v.sound==="boolean")S.sound=v.sound;if(typeof v.click==="boolean")S.click=v.click;if(typeof v.motion==="boolean"){S.motion=v.motion;FX.setMotion()}if(typeof v.recV==="number")S.recV=v.recV;if(v.lang==="sv"||v.lang==="en")S.lang=v.lang}
+      else if(v.kind==="pm"){const rows=a=>Array.isArray(a)?a.filter(i=>i&&typeof i.a==="number").map(i=>({n:String(i.n||""),a:i.a,...(i.d?{d:String(i.d)}:{}),...(i.acc?{acc:String(i.acc)}:{}),...(i.done?{done:String(i.done)}:{}),...(i.cat?{cat:String(i.cat)}:{}),...(Array.isArray(i.spent)&&i.spent.length?{spent:spL(i.spent)}:{}),...(typeof i.o==="number"?{o:i.o}:{})})):[];let its=rows(v.items),vr=rows(v.vars);if(!Array.isArray(v.vars)){vr=its.filter(i=>VARS.test(i.n));its=its.filter(i=>!VARS.test(i.n))}const inc=Array.isArray(v.inc)?rows(v.inc):[["Jobb",+v.job||0],["CSN",+v.csn||0]].filter((r,i)=>r[1]>0||i===0).map(([n,a])=>({n,a}));PM[d.id.slice(3)]={inc,items:its,vars:vr,...(Array.isArray(v.split)?{split:v.split.filter(l=>l&&typeof l.a==="number").map(l=>({k:String(l.k||""),n:String(l.n||""),a:l.a}))}:{})}}
       else if(v.kind==="hold"&&typeof v.qty==="number")HOLD.push({id:String(v.id),ref:String(v.ref||""),name:String(v.name||""),qty:v.qty,cost:+v.cost||0,...(typeof v.manual==="number"?{manual:v.manual}:{})});
       else if(v.kind==="cats"){if(!catsDirty)RW.forEach(t=>{CATS[t]=Array.isArray(v[t])?v[t].map(c=>({k:String(c.k),n:String(c.n||"")})):[]})}
       else if(v.kind==="accounts"){if(!accDirty){if(Array.isArray(v.list))ACC=v.list.map(a=>({k:String(a.k),n:String(a.n||"")}));ACCD=v.done&&typeof v.done==="object"?{...v.done}:{}}}
@@ -1616,7 +1664,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
       else if(v.kind==="loan"&&typeof v.bal==="number")LO.push({id:String(v.id),n:String(v.n||""),ty:String(v.ty||"annat"),bal:v.bal,r:+v.r||0,pay:+v.pay||0});
       else if(v.kind==="sub"&&typeof v.a==="number")SL.push({id:String(v.id),n:String(v.n||""),a:v.a,f:v.f==="q"||v.f==="y"?v.f:"m",d:String(v.d||""),off:!!v.off});
       else if(v.kind==="rec"&&v.sub){MIG.push(v)}
-      else if(v.kind==="rec"&&Array.isArray(v.amts)&&v.amts.length&&!ex)RULES.push({id:String(v.id),t:v.t,n:String(v.n||""),freq:v.freq,date:String(v.date),ds:!!v.ds,amts:v.amts.map(x=>({f:String(x.f),a:+x.a||0})),end:v.end||null,over:v.over&&typeof v.over==="object"?{...v.over}:{},skip:Array.isArray(v.skip)?[...v.skip]:[],...(v.acc?{acc:String(v.acc)}:{}),...(v.done&&typeof v.done==="object"?{done:{...v.done}}:{}),...(v.cat?{cat:String(v.cat)}:{})});
+      else if(v.kind==="rec"&&Array.isArray(v.amts)&&v.amts.length&&!ex)RULES.push({id:String(v.id),t:v.t,n:String(v.n||""),freq:v.freq,date:String(v.date),ds:!!v.ds,amts:v.amts.map(x=>({f:String(x.f),a:+x.a||0})),end:v.end||null,over:v.over&&typeof v.over==="object"?{...v.over}:{},skip:Array.isArray(v.skip)?[...v.skip]:[],...(v.acc?{acc:String(v.acc)}:{}),...(v.done&&typeof v.done==="object"?{done:{...v.done}}:{}),...(v.cat?{cat:String(v.cat)}:{}),...(v.spent&&typeof v.spent==="object"?{spent:Object.fromEntries(Object.entries(v.spent).filter(([,l])=>Array.isArray(l)&&l.length).map(([k,l])=>[k,spL(l)]))}:{}),...(typeof v.o==="number"?{o:v.o}:{})});
       else if(typeof v.amount==="number")deps.push({id:d.id,amount:v.amount,note:v.note||"",at:v.at||0,pot:v.pot||"",potN:v.potN||""})});
     Object.assign(PM,keep);
     /* Subscriptions that were first saved as budget lines move out of the budget, once. */
@@ -1628,7 +1676,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
     keepR.forEach(r=>{const i=RULES.findIndex(x=>x.id===r.id);if(i>=0)RULES[i]=r;else RULES.push(r)});
     /* Budgets saved before repeating lines existed: the latest month's lines become monthly, as they used to carry over. */
     if(!exampleMode&&!S.recV){S.recV=1;persist();const ks=Object.keys(PM).sort(),K=ks[ks.length-1];if(!RULES.length&&K){const date=K.replace("_","-")+"-01";RW.forEach(tp=>{PM[K][tp].forEach(x=>{if(x.n||x.a)newRule(tp,x.n,x.a,"m",date,false)});PM[K][tp]=[]});col.doc("pm_"+K).set(pmDoc(K)).catch(()=>{})}}
-    if(!seenData){seenData=true;if(hasData()&&!WIDE.matches)$("d_inc").open=false}
+    if(!seenData){seenData=true;P=thisMonth();if(hasData()&&!WIDE.matches)$("d_inc").open=false}
     if(!exampleMode&&real&&!snap.docs.some(d=>d.id==="started"))col.doc("started").set({kind:"started"}).catch(()=>{});
     applyTheme();
     if(S.lang!==old){applyLang();go(tab);return}
@@ -1648,7 +1696,7 @@ $("empty").onclick=async()=>{if(!await ask(tx("Börja med en tom budget?","Start
 (()=>{const NAV=[];let backing=false;const _go=go;
   go=function(x){if(!backing&&x!==tab){NAV.push(tab);if(NAV.length>30)NAV.shift()}return _go(x)};
   const on=id=>{const e=$(id);return !!(e&&e.classList.contains("on"))};
-  function closeTop(){if(on("wl")){wlPick("ex");return true}if(on("ac")){closeAC();return true}if(on("accdd")){closeAccDD();return true}if(on("modal")){$("m_no").click();return true}
+  function closeTop(){if(on("wl")){wlPick("ex");return true}if(on("ac")){closeAC();return true}if(on("bp")){closeBP();return true}if(on("accdd")){closeAccDD();return true}if(on("modal")){$("m_no").click();return true}
     for(const [id,f] of [["dp",closeDP],["pk",closePK],["lo",closeLO],["as",closeAS],["hs",closeHS],["rs",closeRS],["rd",closeRD]])if(on(id)){f();return true}
     if(on("ps")){$("ps").classList.remove("on");return true}
     if(yrOpen()){closeYears();return true}
@@ -1688,7 +1736,7 @@ setTimeout(checkUpdate,4000);setInterval(checkUpdate,15*6e4);document.addEventLi
 /* Delete in two taps: the first tap turns the grey cross red, the second deletes. It turns grey again after 5 seconds or a tap anywhere else.
    The red state belongs to the row, not the button, so it survives the rows being redrawn between the taps (after a save, for example). */
 let armT=0,armK=null;
-const xKey=x=>["delrw","rid","ix","gdel","del","cdel","accdel"].map(k=>x.dataset[k]||"").join("|")+"|"+(((x.closest(".lnw,.row")||x).querySelector(".nm")||{}).value||"");
+const xKey=x=>["delrw","rid","ix","gdel","del","cdel","accdel","bpdel"].map(k=>x.dataset[k]||"").join("|")+"|"+(((x.closest(".lnw,.row")||x).querySelector(".nm")||{}).value||"");
 function paintArm(){document.querySelectorAll(".x.arm").forEach(x=>{if(xKey(x)!==armK){x.classList.remove("arm");x.setAttribute("aria-label",t("del"))}});
   if(armK)document.querySelectorAll(".x:not(.arm)").forEach(x=>{if(xKey(x)===armK){x.classList.add("arm");x.setAttribute("aria-label",tx("Tryck igen för att ta bort","Tap again to delete"))}})}
 function disarm(){clearTimeout(armT);armK=null;paintArm()}
@@ -1808,11 +1856,13 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const CF=new Set(),DOPEN=new Set();try{JSON.parse(localStorage.getItem("kronkoll.cfold")||"[]").forEach(k=>CF.add(k))}catch(e){}
 const saveCF=()=>{try{localStorage.setItem("kronkoll.cfold",JSON.stringify([...CF]))}catch(e){}};
 const catOf=(rw,k)=>CATS[rw].find(c=>c.k===k);
+/* Row order: rows keep a number `o` once they have been dragged; rows without one keep their old order after them. */
+function ordOf(x){return typeof x.r.o==="number"?x.r.o:1e6+x.i}
 function saveCats(){leaveExample();if(!col)return;catsDirty=true;later("cats",()=>{catsDirty=false;col.doc("cats").set({kind:"cats",...CATS}).catch(()=>toast(t("tFail")))},150)}
 const chev='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 /* Build one section's list: uncategorised rows, then each category, then Överfört (fixed and variable only). */
-function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a||0),0),all=rows.map((r,i)=>({r,i})),isDone=x=>rw!=="inc"&&x.r.done&&!x.r.skip;
+function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a||0),0),all=rows.map((r,i)=>({r,i})).sort((a,b)=>ordOf(a)-ordOf(b)),isDone=x=>rw!=="inc"&&x.r.done&&!x.r.skip;
   const live=all.filter(x=>!isDone(x)),done=all.filter(isDone),inCat=k=>live.filter(x=>x.r.cat===k),loose=live.filter(x=>!x.r.cat||!catOf(rw,x.r.cat));
   const info=l=>l.length?`${l.length} · ${kr(sum(l))}`:"";
   let h=`<div class="cgrp loose" data-drop="${rw}|">${loose.map(x=>one(x.r,x.i)).join("")}</div>`;
@@ -1825,8 +1875,8 @@ function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a
 
 /* What a grip or row refers to, and how to change its category or its Överfört tick. */
 function rowRefOf(el,rw){const rid=el.dataset.rid,ix=el.dataset.ix,k=mk(P.y,P.m);
-  if(rid){const r=RULES.find(x=>x.id===rid);return{rw,setCat:c=>{if(!r)return;if(c)r.cat=c;else delete r.cat;saveRule(r)},setDone:on=>{if(!r)return;r.done={...(r.done||{})};if(on)r.done[k]=todayISO();else delete r.done[k];saveRule(r)}}}
-  return{rw,setCat:c=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(c)x.cat=c;else delete x.cat}),setDone:on=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(on)x.done=todayISO();else delete x.done})}}
+  if(rid){const r=RULES.find(x=>x.id===rid);return{rw,setO:n=>{if(r&&r.o!==n){r.o=n;saveRule(r)}},setCat:c=>{if(!r)return;if(c)r.cat=c;else delete r.cat;saveRule(r)},setDone:on=>{if(!r)return;r.done={...(r.done||{})};if(on)r.done[k]=todayISO();else delete r.done[k];saveRule(r)}}}
+  return{rw,setO:n=>{const x=rawMonth(P.y,P.m)[rw][+ix];if(x&&x.o!==n)editMonth(md=>{const y=md[rw][+ix];if(y)y.o=n})},setCat:c=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(c)x.cat=c;else delete x.cat}),setDone:on=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(on)x.done=todayISO();else delete x.done})}}
 
 /* New category, rename, remove, fold. */
 document.addEventListener("click",e=>{if(!e.target.closest)return;
@@ -1842,21 +1892,28 @@ document.addEventListener("click",e=>{if(!e.target.closest)return;
       buildSheet();render();toast(tx("Kategorin borttagen. Raderna finns kvar.","Category removed. The rows are kept."),"del")});return}});
 document.addEventListener("change",e=>{const n=e.target.closest&&e.target.closest("[data-cname]");if(!n||n.tagName!=="INPUT")return;const[rw,k]=n.dataset.cname.split("|"),c=catOf(rw,k);if(!c)return;c.n=n.value.trim();saveCats()});
 
-/* Drag by the grip: a floating copy follows the finger or mouse, the group under it lights up, and dropping moves the row. */
+/* Drag by the grip: a floating copy follows the finger or mouse, the group under it lights up, a line shows where the row
+   will land, and dropping moves it there (also within the same group, to change the order). */
 let DR=null;
 document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest("[data-grip]");if(!g||e.button>0)return;e.preventDefault();
   const row=g.closest(".lnw"),r=row.getBoundingClientRect(),ghost=row.cloneNode(true);ghost.className="lnw dragghost";ghost.style.width=r.width+"px";ghost.querySelectorAll("input,button").forEach(x=>x.tabIndex=-1);
-  document.body.appendChild(ghost);DR={g,row,ghost,rw:g.dataset.grip,dy:e.clientY-r.top,x:r.left,over:null,id:e.pointerId};row.classList.add("dragging");moveDR(e);
+  document.body.appendChild(ghost);const line=document.createElement("div");line.className="dropline";DR={g,row,ghost,line,rw:g.dataset.grip,dy:e.clientY-r.top,x:r.left,over:null,cont:null,before:null,id:e.pointerId};row.classList.add("dragging");moveDR(e);
   try{g.setPointerCapture(e.pointerId)}catch(_){}tick&&tick()});
 function moveDR(e){if(!DR)return;const z=parseFloat(getComputedStyle(document.body).zoom)||1;DR.ghost.style.transform=`translate(${DR.x/z}px,${(e.clientY-DR.dy)/z}px)`;
   DR.ghost.hidden=true;const el=document.elementFromPoint(e.clientX,e.clientY);DR.ghost.hidden=false;
   const tgt=el&&el.closest(`[data-drop^="${DR.rw}|"]`);if(DR.over!==tgt){if(DR.over)DR.over.classList.remove("dropon");DR.over=tgt;if(tgt)tgt.classList.add("dropon")}
+  let cont=null,before=null;if(tgt&&!tgt.classList.contains("folded")&&!tgt.dataset.drop.endsWith("|__done")){cont=tgt.classList.contains("loose")?tgt:tgt.querySelector(".cbody>div");
+    if(cont){before=[...cont.children].find(el=>el.classList.contains("lnw")&&el!==DR.row&&(b=>e.clientY<b.top+b.height/2)(el.getBoundingClientRect()))||null;
+      const ref=before||cont.querySelector(":scope>.cadd,:scope>.cempty");if(DR.line.parentNode!==cont||DR.line.nextSibling!==ref)cont.insertBefore(DR.line,ref)}}
+  if(!cont&&DR.line.parentNode)DR.line.remove();DR.cont=cont;DR.before=before;
   const H=innerHeight;if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>H-110)scrollBy(0,12)}
 document.addEventListener("pointermove",e=>{if(DR&&e.pointerId===DR.id){e.preventDefault();moveDR(e)}},{passive:false});
-function endDR(e,cancel){if(!DR)return;const d=DR;DR=null;d.ghost.remove();d.row.classList.remove("dragging");if(d.over)d.over.classList.remove("dropon");
+function endDR(e,cancel){if(!DR)return;const d=DR;DR=null;d.ghost.remove();d.line.remove();d.row.classList.remove("dragging");if(d.over)d.over.classList.remove("dropon");
   if(cancel||!d.over)return;const k=d.over.dataset.drop.split("|")[1],ref=rowRefOf(d.g,d.rw),wasDone=d.row.classList.contains("isdone");
   if(k==="__done"){if(!wasDone){ref.setDone(true);flashDone()}}
-  else{if(wasDone)ref.setDone(false);ref.setCat(k)}
+  else{if(wasDone)ref.setDone(false);ref.setCat(k);
+    if(d.cont){const rows=[...d.cont.children].filter(el=>el.classList.contains("lnw")&&el!==d.row),at=d.before?rows.indexOf(d.before):-1;rows.splice(at<0?rows.length:at,0,d.row);
+      rows.forEach((el,n)=>{const g=el.querySelector("[data-grip]");if(g)rowRefOf(g,d.rw).setO(n*10)})}}
   if(k&&k!=="__done"){CF.delete(d.rw+"|"+k);saveCF()}buildSheet();render()}
 document.addEventListener("pointerup",e=>{if(DR&&e.pointerId===DR.id)endDR(e,false)});
 document.addEventListener("pointercancel",e=>{if(DR&&e.pointerId===DR.id)endDR(e,true)});
@@ -1883,6 +1940,79 @@ function flashDone(){try{localStorage.setItem("kronkoll.swiped","1")}catch(e){}}
 /* A short hint under fixed and variable expenses until the first swipe. */
 function swipeHints(){let seen=false;try{seen=!!localStorage.getItem("kronkoll.swiped")}catch(e){}
   ["items","vars"].forEach(rw=>{const h=$("swh_"+rw);if(!h)return;h.textContent=tx("Tips: svep en utgift åt höger när du har fört över pengarna.","Tip: swipe an expense to the right once the money is moved.");h.classList.toggle("hide",seen||!(cur()[rw]||[]).length)})}
+/* "Använt": log what you actually spend on a variable expense (food, fuel, fun) and see it against the planned amount.
+   Rules keep {monthKey: [{a, d, n}]} in `spent`; one-off rows keep the list itself. Only spending over the plan lowers
+   what is left to live on, since the planned amount is already counted. */
+function spL(l){return l.filter(x=>x&&typeof x.a==="number").map(x=>({a:x.a,d:String(x.d||""),...(x.n?{n:String(x.n)}:{})}))}
+function spentSum(r){return(r.spent||[]).reduce((s,x)=>s+(+x.a||0),0)}
+function varsUse(md){let spent=0,over=0,plan=0;md.vars.forEach(r=>{if(r.skip)return;const u=spentSum(r),a=r.a||0;plan+=a;spent+=u;over+=Math.max(0,u-a)});return{spent,over,plan}}
+function cartSvg(){return'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L20 9H6.6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>'}
+/* A thin bar under a variable expense once something is logged; red when it goes over. */
+function spendBar(r){const u=spentSum(r),a=r.a||0;if(!u||r.skip)return"";return`<div class="spb${u>a?" over":""}" aria-hidden="true"><i style="width:${a?Math.min(100,u/a*100):100}%"></i></div>`}
+function buyChip(r,key){if(r.skip)return"";const u=spentSum(r),a=r.a||0;
+  return`<button class="accb buyb${u?" on":""}${u>a?" over":""}" data-buy="vars" ${key}>${cartSvg()}${u?tx(`Använt ${krr(u).replace(" kr","")} av ${krr(a)}`,`Used ${krr(u).replace(" kr","")} of ${krr(a)}`):tx("Köp","Purchases")}</button>`}
+
+/* The purchase sheet. */
+function bpRef(b){const rid=b.dataset.rid,ix=b.dataset.ix,k=mk(P.y,P.m);
+  if(rid){const R=()=>RULES.find(x=>x.id===rid);return{name:()=>(R()||{}).n||"",plan:()=>R()?amtOf(R(),k):0,list:()=>{const r=R();return r&&r.spent&&r.spent[k]||[]},
+    set:l=>{const r=R();if(!r)return;r.spent={...(r.spent||{})};if(l.length)r.spent[k]=l;else delete r.spent[k];if(!Object.keys(r.spent).length)delete r.spent;saveRule(r)}}}
+  const it=()=>rawMonth(P.y,P.m).vars[+ix]||{};
+  return{name:()=>it().n||"",plan:()=>it().a||0,list:()=>it().spent||[],set:l=>editMonth(md=>{const x=md.vars[+ix];if(!x)return;if(l.length)x.spent=l;else delete x.spent})}}
+function openBP(b){BP=bpRef(b);$("bp_a").value="";$("bp_n").value="";
+  $("bp_n").placeholder=tx("Vad? (valfritt)","What? (optional)");$("bp_a").setAttribute("aria-label",tx("Belopp","Amount"));$("bp_n").setAttribute("aria-label",tx("Vad du köpte","What you bought"));
+  $("bp_add").textContent=tx("Lägg till köp","Add purchase");$("bp_no").textContent=tx("Klar","Done");paintBP();$("bp").classList.add("on");
+  setTimeout(()=>{if(BP)$("bp_a").focus()},60)}
+function paintBP(){if(!BP)return;const l=BP.list(),u=l.reduce((s,x)=>s+x.a,0),a=BP.plan(),n=BP.name(),mName=mn(P.m).toLowerCase();
+  $("bp_t").textContent=n?tx(`Köp på ${n}`,`Purchases on ${n}`):tx("Köp","Purchases");
+  $("bp_sum").innerHTML=u?tx(`Använt <b>${kr(u)}</b> av ${kr(a)} i ${mName}. `,`Used <b>${kr(u)}</b> of ${kr(a)} in ${mn(P.m)}. `)+(u<=a?tx(`${kr(a-u)} kvar.`,`${kr(a-u)} left.`):`<span class="er">${tx(`Över med ${kr(u-a)}.`,`Over by ${kr(u-a)}.`)}</span>`)
+    :tx(`Inga köp än i ${mName}. Skriv beloppet när du har handlat, så ser du hur mycket som är kvar av ${kr(a)}.`,`No purchases yet in ${mn(P.m)}. Enter the amount after you shop to see how much is left of ${kr(a)}.`);
+  const bar=$("bp_bar");bar.classList.toggle("hide",!u);bar.classList.toggle("over",u>a);bar.firstChild.style.width=(a?Math.min(100,u/a*100):100)+"%";
+  $("bp_l").innerHTML=l.map((x,i)=>`<div class="bprow"><span>${x.n?esc(x.n):x.d?shortD(x.d):""}${x.n&&x.d?`<small>${shortD(x.d)}</small>`:""}</span><b>${kr(x.a)}</b><button class="x" data-bpdel="${i}" aria-label="${t("del")}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>`).join("")}
+function closeBP(){$("bp").classList.remove("on");BP=null;if(document.activeElement&&document.activeElement.closest("#bp"))document.activeElement.blur()}
+function addBP(){if(!BP)return;const a=parseA($("bp_a").value),n=$("bp_n").value.trim();if(!(a>0)){$("bp_a").focus();return}
+  BP.set([{a,d:todayISO(),...(n?{n}:{})},...BP.list()]);$("bp_a").value="";$("bp_n").value="";paintBP();buildSheet();render();$("bp_a").focus()}
+$("bp_add").onclick=addBP;$("bp_no").onclick=closeBP;
+$("bp").addEventListener("click",e=>{if(e.target===$("bp"))closeBP()});
+["bp_a","bp_n"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addBP()}}));
+$("bp_a").addEventListener("blur",()=>{const v=parseA($("bp_a").value);$("bp_a").value=v?fmtA(v):""});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-buy]");if(b&&!e.defaultPrevented)openBP(b)});
+document.addEventListener("click",e=>{const d=e.target.closest&&e.target.closest("[data-bpdel]");if(!d||!BP)return;const i=+d.dataset.bpdel;
+  animOut(d.closest(".bprow"),()=>{if(!BP)return;const l=[...BP.list()];l.splice(i,1);BP.set(l);paintBP();buildSheet();render()})});
+/* Under the Rörliga utgifter heading: how much of the plan is used. */
+function renderUseHead(){const u=varsUse(cur()),el=$("du_vars");if(!el)return;el.innerHTML=u.spent?`<span title="${tx(`Använt ${krr(u.spent)} av ${krr(u.plan)}`,`Used ${krr(u.spent)} of ${krr(u.plan)}`)}">${tx(`Använt ${krr(u.spent)}`,`Used ${krr(u.spent)}`)}</span><i class="dcbar${u.spent>u.plan?" over":""}"><i style="width:${u.plan?Math.min(100,Math.round(u.spent/u.plan*100)):100}%"></i></i>`:"";el.classList.toggle("hide",!u.spent)}
+/* Payday. With a payday set, Översikt counts per day until the next pay, and the month starts on payday:
+   pay on 25 November belongs to December. A payday on a weekend counts as the Friday before. 0 = calendar months.
+   Everything here is a function declaration so it can be used while the app starts. */
+function payDay(){return Math.max(0,Math.min(28,Math.round(+S.payday||0)))}
+function payDate(y,m){const d=new Date(y,m,Math.min(payDay(),new Date(y,m+1,0).getDate())),w=d.getDay();if(w===6)d.setDate(d.getDate()-1);else if(w===0)d.setDate(d.getDate()-2);return d}
+function todayAt0(){return new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate())}
+/* The budget month you are in now. */
+function thisMonth(){const y=NOW.getFullYear(),m=NOW.getMonth();if(!payDay())return{y,m};if(todayAt0()>=payDate(y,m)){const d=new Date(y,m+1,1);return{y:d.getFullYear(),m:d.getMonth()}}return{y,m}}
+function nextPay(){const y=NOW.getFullYear(),m=NOW.getMonth(),p=payDate(y,m);return todayAt0()<p?p:payDate(y,m+1)}
+/* Days from today up to (not including) a date, at least 1. */
+function daysTo(d){return Math.max(1,Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-todayAt0())/864e5))}
+/* Budget rows stay one line until you open one: tap it, or start typing in it. Then the grip, repeat, account and
+   purchases show under it. A tap outside the row closes it again. Which row is open survives the rows being redrawn. */
+function rowKeyOf(w){const g=w&&w.querySelector("[data-grip]");return g?g.dataset.grip+"|"+(g.dataset.rid||"ix"+g.dataset.ix):""}
+function paintOpen(){document.querySelectorAll("#b .lnw").forEach(w=>{const on=!!OPENROW&&rowKeyOf(w)===OPENROW;if(w.classList.contains("open")!==on)w.classList.toggle("open",on)})}
+function openRow(w){const k=w?rowKeyOf(w):"";if(k===OPENROW)return;OPENROW=k;paintOpen()}
+/* Only typing fields open a row on focus; a button getting focus must not move things under the pointer mid-click. */
+document.addEventListener("focusin",e=>{if(e.target.tagName!=="INPUT")return;const w=e.target.closest&&e.target.closest("#b .lnw");if(w&&!w.classList.contains("dragghost"))openRow(w)});
+document.addEventListener("click",e=>{if(!e.target.closest||DR)return;const w=e.target.closest("#b .lnw");if(w){if(!e.target.closest(".x"))openRow(w);return}
+  if(OPENROW&&!e.target.closest("[role=dialog],#dp,#accdd,#yrs,#toasts"))openRow(null)});
+/* Savings goals: how far each one has come, and when it is reached at the pace of the last three months. */
+function goalSaved(g){return(g.s||0)+deps.filter(d=>(d.pot||"")===g.k).reduce((s,d)=>s+d.amount,0)}
+function goalPace(g){const from=Date.now()-91*864e5;return deps.filter(d=>(d.pot||"")===g.k&&d.at>=from).reduce((s,d)=>s+d.amount,0)/3}
+function goalEta(rem,pace){if(rem<=0)return"";if(!(pace>0))return tx("Sätt in pengar på målet, så räknar appen ut när det är klart.","Put money towards the goal and the app works out when it is done.");
+  const n=Math.ceil(rem/pace);if(n>600)return tx("Mer än 50 år kvar i den här takten.","More than 50 years to go at this pace.");
+  const d=new Date(NOW.getFullYear(),NOW.getMonth()+n,1);return tx(`Klart i ${mn(d.getMonth()).toLowerCase()} ${d.getFullYear()} om du sparar som de senaste 3 månaderna (${krr(pace)} i månaden).`,`Done in ${mn(d.getMonth())} ${d.getFullYear()} if you save like the last 3 months (${krr(pace)} a month).`)}
+function paintGoalProg(bufTarget){G.forEach(g=>{const el=$("gp_"+g.k);if(!el)return;const got=goalSaved(g),tg=g.t||(g.k==="buf"?bufTarget:0);
+  if(!tg){el.innerHTML=`<small>${tx("Skriv ett mål nedan för att se hur långt du har kommit.","Enter a target below to see how far you have come.")}</small>`;return}
+  const p=Math.max(0,Math.min(1,got/tg)),done=got>=tg;
+  el.innerHTML=`<div class="gpt"><span><b>${krr(Math.max(0,got))}</b> ${tx("av","of")} ${krr(tg)}</span><b class="${done?"ok":""}">${done?"✓ ":""}${pc(p)}</b></div><div class="sbar${done?" hit":""}"><i style="width:${p*100}%"></i></div><small>${done?tx("Målet är nått.","The goal is reached."):goalEta(tg-got,goalPace(g))}</small>`})}
+/* The goal chips on Sparande scroll sideways: the edges fade when there is more to see that way. */
+function chipFade(){const c=$("s_chips");if(!c)return;const m=c.scrollWidth-c.clientWidth;c.classList.toggle("fl",c.scrollLeft>2);c.classList.toggle("fr",m>2&&c.scrollLeft<m-2)}
+$("s_chips").addEventListener("scroll",chipFade,{passive:true});addEventListener("resize",chipFade);
 </script>
 
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>

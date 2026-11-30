@@ -6,11 +6,13 @@
 const CF=new Set(),DOPEN=new Set();try{JSON.parse(localStorage.getItem("kronkoll.cfold")||"[]").forEach(k=>CF.add(k))}catch(e){}
 const saveCF=()=>{try{localStorage.setItem("kronkoll.cfold",JSON.stringify([...CF]))}catch(e){}};
 const catOf=(rw,k)=>CATS[rw].find(c=>c.k===k);
+/* Row order: rows keep a number `o` once they have been dragged; rows without one keep their old order after them. */
+function ordOf(x){return typeof x.r.o==="number"?x.r.o:1e6+x.i}
 function saveCats(){leaveExample();if(!col)return;catsDirty=true;later("cats",()=>{catsDirty=false;col.doc("cats").set({kind:"cats",...CATS}).catch(()=>toast(t("tFail")))},150)}
 const chev='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 /* Build one section's list: uncategorised rows, then each category, then Överfört (fixed and variable only). */
-function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a||0),0),all=rows.map((r,i)=>({r,i})),isDone=x=>rw!=="inc"&&x.r.done&&!x.r.skip;
+function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a||0),0),all=rows.map((r,i)=>({r,i})).sort((a,b)=>ordOf(a)-ordOf(b)),isDone=x=>rw!=="inc"&&x.r.done&&!x.r.skip;
   const live=all.filter(x=>!isDone(x)),done=all.filter(isDone),inCat=k=>live.filter(x=>x.r.cat===k),loose=live.filter(x=>!x.r.cat||!catOf(rw,x.r.cat));
   const info=l=>l.length?`${l.length} · ${kr(sum(l))}`:"";
   let h=`<div class="cgrp loose" data-drop="${rw}|">${loose.map(x=>one(x.r,x.i)).join("")}</div>`;
@@ -23,8 +25,8 @@ function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a
 
 /* What a grip or row refers to, and how to change its category or its Överfört tick. */
 function rowRefOf(el,rw){const rid=el.dataset.rid,ix=el.dataset.ix,k=mk(P.y,P.m);
-  if(rid){const r=RULES.find(x=>x.id===rid);return{rw,setCat:c=>{if(!r)return;if(c)r.cat=c;else delete r.cat;saveRule(r)},setDone:on=>{if(!r)return;r.done={...(r.done||{})};if(on)r.done[k]=todayISO();else delete r.done[k];saveRule(r)}}}
-  return{rw,setCat:c=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(c)x.cat=c;else delete x.cat}),setDone:on=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(on)x.done=todayISO();else delete x.done})}}
+  if(rid){const r=RULES.find(x=>x.id===rid);return{rw,setO:n=>{if(r&&r.o!==n){r.o=n;saveRule(r)}},setCat:c=>{if(!r)return;if(c)r.cat=c;else delete r.cat;saveRule(r)},setDone:on=>{if(!r)return;r.done={...(r.done||{})};if(on)r.done[k]=todayISO();else delete r.done[k];saveRule(r)}}}
+  return{rw,setO:n=>{const x=rawMonth(P.y,P.m)[rw][+ix];if(x&&x.o!==n)editMonth(md=>{const y=md[rw][+ix];if(y)y.o=n})},setCat:c=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(c)x.cat=c;else delete x.cat}),setDone:on=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(on)x.done=todayISO();else delete x.done})}}
 
 /* New category, rename, remove, fold. */
 document.addEventListener("click",e=>{if(!e.target.closest)return;
@@ -40,21 +42,28 @@ document.addEventListener("click",e=>{if(!e.target.closest)return;
       buildSheet();render();toast(tx("Kategorin borttagen. Raderna finns kvar.","Category removed. The rows are kept."),"del")});return}});
 document.addEventListener("change",e=>{const n=e.target.closest&&e.target.closest("[data-cname]");if(!n||n.tagName!=="INPUT")return;const[rw,k]=n.dataset.cname.split("|"),c=catOf(rw,k);if(!c)return;c.n=n.value.trim();saveCats()});
 
-/* Drag by the grip: a floating copy follows the finger or mouse, the group under it lights up, and dropping moves the row. */
+/* Drag by the grip: a floating copy follows the finger or mouse, the group under it lights up, a line shows where the row
+   will land, and dropping moves it there (also within the same group, to change the order). */
 let DR=null;
 document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest("[data-grip]");if(!g||e.button>0)return;e.preventDefault();
   const row=g.closest(".lnw"),r=row.getBoundingClientRect(),ghost=row.cloneNode(true);ghost.className="lnw dragghost";ghost.style.width=r.width+"px";ghost.querySelectorAll("input,button").forEach(x=>x.tabIndex=-1);
-  document.body.appendChild(ghost);DR={g,row,ghost,rw:g.dataset.grip,dy:e.clientY-r.top,x:r.left,over:null,id:e.pointerId};row.classList.add("dragging");moveDR(e);
+  document.body.appendChild(ghost);const line=document.createElement("div");line.className="dropline";DR={g,row,ghost,line,rw:g.dataset.grip,dy:e.clientY-r.top,x:r.left,over:null,cont:null,before:null,id:e.pointerId};row.classList.add("dragging");moveDR(e);
   try{g.setPointerCapture(e.pointerId)}catch(_){}tick&&tick()});
 function moveDR(e){if(!DR)return;const z=parseFloat(getComputedStyle(document.body).zoom)||1;DR.ghost.style.transform=`translate(${DR.x/z}px,${(e.clientY-DR.dy)/z}px)`;
   DR.ghost.hidden=true;const el=document.elementFromPoint(e.clientX,e.clientY);DR.ghost.hidden=false;
   const tgt=el&&el.closest(`[data-drop^="${DR.rw}|"]`);if(DR.over!==tgt){if(DR.over)DR.over.classList.remove("dropon");DR.over=tgt;if(tgt)tgt.classList.add("dropon")}
+  let cont=null,before=null;if(tgt&&!tgt.classList.contains("folded")&&!tgt.dataset.drop.endsWith("|__done")){cont=tgt.classList.contains("loose")?tgt:tgt.querySelector(".cbody>div");
+    if(cont){before=[...cont.children].find(el=>el.classList.contains("lnw")&&el!==DR.row&&(b=>e.clientY<b.top+b.height/2)(el.getBoundingClientRect()))||null;
+      const ref=before||cont.querySelector(":scope>.cadd,:scope>.cempty");if(DR.line.parentNode!==cont||DR.line.nextSibling!==ref)cont.insertBefore(DR.line,ref)}}
+  if(!cont&&DR.line.parentNode)DR.line.remove();DR.cont=cont;DR.before=before;
   const H=innerHeight;if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>H-110)scrollBy(0,12)}
 document.addEventListener("pointermove",e=>{if(DR&&e.pointerId===DR.id){e.preventDefault();moveDR(e)}},{passive:false});
-function endDR(e,cancel){if(!DR)return;const d=DR;DR=null;d.ghost.remove();d.row.classList.remove("dragging");if(d.over)d.over.classList.remove("dropon");
+function endDR(e,cancel){if(!DR)return;const d=DR;DR=null;d.ghost.remove();d.line.remove();d.row.classList.remove("dragging");if(d.over)d.over.classList.remove("dropon");
   if(cancel||!d.over)return;const k=d.over.dataset.drop.split("|")[1],ref=rowRefOf(d.g,d.rw),wasDone=d.row.classList.contains("isdone");
   if(k==="__done"){if(!wasDone){ref.setDone(true);flashDone()}}
-  else{if(wasDone)ref.setDone(false);ref.setCat(k)}
+  else{if(wasDone)ref.setDone(false);ref.setCat(k);
+    if(d.cont){const rows=[...d.cont.children].filter(el=>el.classList.contains("lnw")&&el!==d.row),at=d.before?rows.indexOf(d.before):-1;rows.splice(at<0?rows.length:at,0,d.row);
+      rows.forEach((el,n)=>{const g=el.querySelector("[data-grip]");if(g)rowRefOf(g,d.rw).setO(n*10)})}}
   if(k&&k!=="__done"){CF.delete(d.rw+"|"+k);saveCF()}buildSheet();render()}
 document.addEventListener("pointerup",e=>{if(DR&&e.pointerId===DR.id)endDR(e,false)});
 document.addEventListener("pointercancel",e=>{if(DR&&e.pointerId===DR.id)endDR(e,true)});

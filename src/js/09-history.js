@@ -20,11 +20,16 @@ function hone(id,b,a){
     const sa=a.skip||[],sb=b.skip||[];if(sa.length>sb.length){const k=sa.find(x=>!sb.includes(x));return["del",tx(`Tog bort ${n} i ${hmon("pm_"+k)}`,`Removed ${n} in ${hmon("pm_"+k)}`)]}if(sa.length<sb.length)return["add",tx(`${n} tillbaka`,`${n} back`)];
     if(a.n!==b.n)return["edit",tx(`Bytte namn: ${hname(b.n)} → ${n}`,`Renamed: ${hname(b.n)} → ${n}`)];
     if(!hsame(a.amts,b.amts)||!hsame(a.over,b.over)){const v=x=>{try{return amtOf({...x,skip:[]},kNow)}catch(e){return 0}};return["edit",tx(`${n}: ${kr(v(b))} → ${kr(v(a))}`,`${n}: ${kr(v(b))} → ${kr(v(a))}`)]}
+    {const sp=x=>Object.values(x.spent||{}).flat().reduce((s,y)=>s+(+y.a||0),0),d=sp(a)-sp(b);if(d)return[d>0?"add":"del",d>0?tx(`Köp på ${n}: ${kr(d)}`,`Purchase on ${n}: ${kr(d)}`):tx(`Tog bort ett köp på ${n}`,`Removed a purchase on ${n}`)]}
+    if(!hsame(a.done||{},b.done||{}))return["edit",Object.keys(a.done||{}).length>Object.keys(b.done||{}).length?tx(`${n} överfört`,`${n} transferred`):tx(`${n} inte överfört`,`${n} not transferred`)];
+    if((a.acc||"")!==(b.acc||""))return["edit",tx(`Bytte konto för ${n}`,`Changed the account for ${n}`)];
+    if((a.cat||"")!==(b.cat||"")||a.o!==b.o)return["edit",tx(`Flyttade ${n}`,`Moved ${n}`)];
     return["edit",tx(`Ändrade när ${n} betalas`,`Changed when ${n} is paid`)]}
   if(id.startsWith("pm_")){const mo=hmon(id),out=[];["inc","items","vars"].forEach(tp=>{const B=((b||{})[tp]||[]),A=((a||{})[tp]||[]),bn=B.map(x=>x.n),an=A.map(x=>x.n);
       A.forEach(x=>{if(!bn.includes(x.n))out.push(["add",tx(`La till ${hname(x.n)} i ${mo}`,`Added ${hname(x.n)} in ${mo}`)])});
       B.forEach(x=>{if(!an.includes(x.n))out.push(["del",tx(`Tog bort ${hname(x.n)} i ${mo}`,`Removed ${hname(x.n)} in ${mo}`)])});
-      A.forEach(x=>{const o=B.find(z=>z.n===x.n);if(o&&o.a!==x.a)out.push(["edit",tx(`${hname(x.n)}: ${kr(o.a)} → ${kr(x.a)} i ${mo}`,`${hname(x.n)}: ${kr(o.a)} → ${kr(x.a)} in ${mo}`)])})});
+      A.forEach(x=>{const o=B.find(z=>z.n===x.n);if(o&&o.a!==x.a)out.push(["edit",tx(`${hname(x.n)}: ${kr(o.a)} → ${kr(x.a)} i ${mo}`,`${hname(x.n)}: ${kr(o.a)} → ${kr(x.a)} in ${mo}`)])});
+      A.forEach(x=>{const o=B.find(z=>z.n===x.n);if(!o)return;const sp=y=>(y.spent||[]).reduce((s,z)=>s+(+z.a||0),0),d=sp(x)-sp(o);if(d)out.push([d>0?"add":"del",d>0?tx(`Köp på ${hname(x.n)}: ${kr(d)}`,`Purchase on ${hname(x.n)}: ${kr(d)}`):tx(`Tog bort ett köp på ${hname(x.n)}`,`Removed a purchase on ${hname(x.n)}`)])})});
     return out[0]||["edit",tx(`Ändrade budgeten för ${mo}`,`Changed the budget for ${mo}`)]}
   if(id.startsWith("dep_")){const v=(a||b),amt=v.amount||0,pot=v.pot?potName({k:v.pot,n:v.potN||""}):"";if(!b)return["add",amt<0?tx(`Tog ut ${kr(-amt)}${pot?" från "+pot:""}`,`Withdrew ${kr(-amt)}${pot?" from "+pot:""}`):tx(`Sparade ${kr(amt)}${pot?" till "+pot:""}`,`Saved ${kr(amt)}${pot?" to "+pot:""}`)];if(!a)return["del",tx(`Tog bort sparandet på ${kr(Math.abs(amt))}`,`Removed savings of ${kr(Math.abs(amt))}`)];return["edit",tx("Ändrade ett sparande","Changed a saving")]}
   if(id==="goals"){const B=(b&&b.list)||[],A=(a&&a.list)||[],nm=g=>rowName(g)||tx("sparmål","goal");const ad=A.find(g=>!B.some(x=>x.k===g.k)),rm=B.find(g=>!A.some(x=>x.k===g.k));if(ad)return["add",tx(`Nytt sparmål: ${nm(ad)}`,`New goal: ${nm(ad)}`)];if(rm)return["del",tx(`Tog bort sparmålet ${nm(rm)}`,`Removed the goal ${nm(rm)}`)];const ch=A.find(g=>{const o=B.find(x=>x.k===g.k);return o&&!hsame(o,g)});return["edit",ch?tx(`Ändrade sparmålet ${nm(ch)}`,`Changed the goal ${nm(ch)}`):tx("Ändrade sparmål","Changed goals")]}
