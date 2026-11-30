@@ -9,6 +9,6 @@ function doneSum(md){let n=0,d=0,left=0;["items","vars"].forEach(t=>md[t].forEac
 function renderDoneCounts(){const md=monthData(P.y,P.m);["items","vars"].forEach(t=>{const rows=md[t].filter(r=>!r.skip&&r.a>0),d=rows.filter(r=>r.done).length,el=$("dc_"+t);
   el.innerHTML=rows.length?`<span>${tx(`${d} av ${rows.length} överförda`,`${d} of ${rows.length} transferred`)}</span><i class="dcbar"><i style="width:${Math.round(d/rows.length*100)}%"></i></i>`:"";el.classList.toggle("all",rows.length>0&&d===rows.length)})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-done]");if(!b)return;const rw=b.dataset.done,k=mk(P.y,P.m),now=todayISO();
-  if(b.dataset.rid){const r=RULES.find(x=>x.id===b.dataset.rid);if(!r)return;r.done={...(r.done||{})};if(r.done[k])delete r.done[k];else r.done[k]=now;saveRule(r)}
-  else{const ix=+b.dataset.ix;editMonth(md=>{const x=md[rw][ix];if(!x)return;if(x.done)delete x.done;else x.done=now})}
+  if(b.dataset.rid){const r=RULES.find(x=>x.id===b.dataset.rid);if(!r)return;r.done={...(r.done||{})};if(r.done[k]){delete r.done[k];if(r.arc){r.arc={...r.arc};delete r.arc[k]}}else r.done[k]=now;saveRule(r)}
+  else{const ix=+b.dataset.ix;editMonth(md=>{const x=md[rw][ix];if(!x)return;if(x.done){delete x.done;delete x.arc}else x.done=now})}
   buildSheet();render()});

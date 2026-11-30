@@ -613,7 +613,6 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 
 /* v4.5: rows stay one line until opened; purchases on variable expenses; reorder line; goal progress; chip fade. */
 .lnw:not(.open)>.rmeta{display:none}
-.lnw>.rmeta{gap:4px 10px}
 .lnw.open>.rmeta{animation:rmIn .2s cubic-bezier(.2,.8,.2,1)}
 @keyframes rmIn{from{opacity:0;transform:translateY(-4px)}}
 #b .lnw:not(.open){cursor:pointer}
@@ -644,3 +643,20 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 .gchips.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px);mask-image:linear-gradient(90deg,transparent,#000 32px)}
 .gchips.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
 .gchips.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent)}
+/* Row tools: equal tiles that keep their size. */
+.lnw>.rmeta{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-top:0;padding:2px 0 8px}
+.rtools{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.rt{min-width:0;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 6px;border:1px solid var(--rule);border-radius:var(--r);background:color-mix(in srgb,var(--glass2) 55%,transparent);color:var(--soft);font:600 13px/1.1 var(--ui);transition:background .2s,color .2s,border-color .2s}
+.rt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rt .accdot{width:11px;height:11px;margin-block:4px}
+.rt:active{transform:scale(.96)}
+.rt.on{color:var(--ink);background:var(--glass2)}
+.rt.over{color:var(--bad)}
+.rt.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--rule));background:color-mix(in srgb,var(--good) 10%,var(--glass2))}
+.rt.good .fillc{fill:color-mix(in srgb,var(--good) 18%,transparent)}.rt.good path{stroke-width:2.4}.rt.good svg{animation:donepop .28s ease-out}
+.rt.skip{color:var(--warn)}
+.lnw>.rmeta .grip{margin-left:-6px}
+.lnw.isdone{background-image:linear-gradient(90deg,var(--good) 0 3px,transparent 3px)}
+.lnw>.rmeta{gap:5px}.rtools{gap:5px}.rt{padding:4px 2px}
+.lnw>.rmeta .grip{width:20px;margin-left:-6px}

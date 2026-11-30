@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d15"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}body{margin:0}</style>
-<meta name="kk-build" content="efce628b14dd">
+<meta name="kk-build" content="bdb4d308d31a">
 <title>Kronkoll</title>
 <script>document.documentElement.classList.add("boot")</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -626,7 +626,6 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 
 /* v4.5: rows stay one line until opened; purchases on variable expenses; reorder line; goal progress; chip fade. */
 .lnw:not(.open)>.rmeta{display:none}
-.lnw>.rmeta{gap:4px 10px}
 .lnw.open>.rmeta{animation:rmIn .2s cubic-bezier(.2,.8,.2,1)}
 @keyframes rmIn{from{opacity:0;transform:translateY(-4px)}}
 #b .lnw:not(.open){cursor:pointer}
@@ -657,6 +656,23 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 .gchips.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px);mask-image:linear-gradient(90deg,transparent,#000 32px)}
 .gchips.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
 .gchips.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent)}
+/* Row tools: equal tiles that keep their size. */
+.lnw>.rmeta{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-top:0;padding:2px 0 8px}
+.rtools{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.rt{min-width:0;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 6px;border:1px solid var(--rule);border-radius:var(--r);background:color-mix(in srgb,var(--glass2) 55%,transparent);color:var(--soft);font:600 13px/1.1 var(--ui);transition:background .2s,color .2s,border-color .2s}
+.rt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rt .accdot{width:11px;height:11px;margin-block:4px}
+.rt:active{transform:scale(.96)}
+.rt.on{color:var(--ink);background:var(--glass2)}
+.rt.over{color:var(--bad)}
+.rt.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--rule));background:color-mix(in srgb,var(--good) 10%,var(--glass2))}
+.rt.good .fillc{fill:color-mix(in srgb,var(--good) 18%,transparent)}.rt.good path{stroke-width:2.4}.rt.good svg{animation:donepop .28s ease-out}
+.rt.skip{color:var(--warn)}
+.lnw>.rmeta .grip{margin-left:-6px}
+.lnw.isdone{background-image:linear-gradient(90deg,var(--good) 0 3px,transparent 3px)}
+.lnw>.rmeta{gap:5px}.rtools{gap:5px}.rt{padding:4px 2px}
+.lnw>.rmeta .grip{width:20px;margin-left:-6px}
 </style>
 <script src="app-shell.js"></script>
 </head>
@@ -892,7 +908,7 @@ const TICON={save:'<path d="M12 19V5M6 11l6-6 6 6"/>',ok:'<path d="m5 12.5 4.5 4
 const TUNE={save:[[659,0],[988,.09]],ok:[[784,0],[1047,.08]],win:[[523,0],[659,.1],[784,.2],[1047,.3]],out:[[587,0],[440,.1]],warn:[[494,0],[494,.13]],bad:[[330,0],[247,.13]],del:[[392,0],[294,.09]],info:[[880,0]]};
 let AC=null;
 function chime(kind){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t0=AC.currentTime+.01;(TUNE[kind]||TUNE.info).forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.13,t0+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.26);o.connect(g).connect(AC.destination);o.start(t0+d);o.stop(t0+d+.28)})}catch(e){}}
-const TAPSEL=".dgr button,.btn,.chip,nav button,.opt,.mini,.x,.mnav button,.gnav button,.ynav button,.seg button,.pick,.lnk[data-add],#g_add,#yr_list button,#drawer>button,summary,.lnk,.freq";
+const TAPSEL=".rt,.dgr button,.btn,.chip,nav button,.opt,.mini,.x,.mnav button,.gnav button,.ynav button,.seg button,.pick,.lnk[data-add],#g_add,#yr_list button,#drawer>button,summary,.lnk,.freq";
 /* A very short, quiet tick and a light buzz when a button is pressed. */
 function tick(el){if(!S.click)return;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const f=el.closest("nav")?520:el.matches(".x,.bad")?430:el.matches(".btn:not(.out),.mini")?880:680,t0=AC.currentTime+.003,o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.setValueAtTime(f*1.5,t0);o.frequency.exponentialRampToValueAtTime(f,t0+.03);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.075,t0+.004);g.gain.exponentialRampToValueAtTime(.0001,t0+.055);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+.07)}catch(e){}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(TAPSEL);if(b)tick(b)},true);
@@ -926,7 +942,7 @@ const startKey=r=>{const[y,m]=r.date.split("-");return y+"_"+m};
 function due(r,y,m){const k=mk(y,m),[sy,sm]=r.date.split("-").map(Number);if(k<startKey(r)||(r.end&&k>=r.end))return false;const n=y*12+m-(sy*12+sm-1);return r.freq==="m"||(r.freq==="q"?n%3===0:n%12===0)}
 function amtOf(r,k){if((r.skip||[]).includes(k))return 0;if(r.over&&r.over[k]!=null)return r.over[k];let v=r.amts[0].a;r.amts.forEach(x=>{if(x.f<=k)v=x.a});return v}
 function rawMonth(y,m){const k=mk(y,m);if(PM[k])return PM[k];const ks=Object.keys(PM).filter(x=>x<k&&Array.isArray(PM[x].split)).sort(),s=ks.length?PM[ks[ks.length-1]].split:null;return{inc:[],items:[],vars:[],...(s?{split:s.map(l=>({...l}))}:{})}}
-function monthData(y,m){const k=mk(y,m),raw=rawMonth(y,m),v={};RW.forEach(t=>{v[t]=[...RULES.filter(r=>r.t===t&&due(r,y,m)).map(r=>({n:r.n,a:amtOf(r,k),rid:r.id,freq:r.freq,date:r.date,end:r.end,skip:(r.skip||[]).includes(k),acc:r.acc||"",done:(r.done||{})[k]||"",cat:r.cat||"",spent:(r.spent||{})[k]||[],...(typeof r.o==="number"?{o:r.o}:{})})),...raw[t].map((x,i)=>({...x,ix:i}))]});v.y=y;v.m=m;return v}
+function monthData(y,m){const k=mk(y,m),raw=rawMonth(y,m),v={};RW.forEach(t=>{v[t]=[...RULES.filter(r=>r.t===t&&due(r,y,m)).map(r=>({n:r.n,a:amtOf(r,k),rid:r.id,freq:r.freq,date:r.date,end:r.end,skip:(r.skip||[]).includes(k),acc:r.acc||"",done:(r.done||{})[k]||"",cat:r.cat||"",spent:(r.spent||{})[k]||[],arc:!!(r.arc||{})[k],...(typeof r.o==="number"?{o:r.o}:{})})),...raw[t].map((x,i)=>({...x,ix:i}))]});v.y=y;v.m=m;return v}
 const isoOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const defDate=()=>P.y===NOW.getFullYear()&&P.m===NOW.getMonth()?isoOf(NOW):P.y+"-"+String(P.m+1).padStart(2,"0")+"-01";
 const newId=()=>"r"+Date.now()+Math.floor(Math.random()*1e3);
@@ -940,7 +956,7 @@ function cancelSave(key){const e=PEND.get(key);if(e){clearTimeout(e.t);PEND.dele
 function flushSaves(){PEND.forEach(e=>{clearTimeout(e.t);e.fn()});PEND.clear()}
 addEventListener("pagehide",flushSaves);addEventListener("beforeunload",flushSaves);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSaves()});
 const pmDoc=k=>{const w=PM[k];return{kind:"pm",inc:w.inc,items:w.items,vars:w.vars,...(Array.isArray(w.split)?{split:w.split}:{})}};
-const ruleDoc=r=>({kind:"rec",id:r.id,t:r.t,n:r.n,freq:r.freq,date:r.date,ds:!!r.ds,amts:r.amts,end:r.end||null,over:r.over||{},skip:r.skip||[],...(r.acc?{acc:r.acc}:{}),...(r.done&&Object.keys(r.done).length?{done:r.done}:{}),...(r.cat?{cat:r.cat}:{}),...(r.spent&&Object.keys(r.spent).length?{spent:r.spent}:{}),...(typeof r.o==="number"?{o:r.o}:{})});
+const ruleDoc=r=>({kind:"rec",id:r.id,t:r.t,n:r.n,freq:r.freq,date:r.date,ds:!!r.ds,amts:r.amts,end:r.end||null,over:r.over||{},skip:r.skip||[],...(r.acc?{acc:r.acc}:{}),...(r.done&&Object.keys(r.done).length?{done:r.done}:{}),...(r.cat?{cat:r.cat}:{}),...(r.spent&&Object.keys(r.spent).length?{spent:r.spent}:{}),...(r.arc&&Object.keys(r.arc).length?{arc:r.arc}:{}),...(typeof r.o==="number"?{o:r.o}:{})});
 const DIRTYR=new Set();
 function leaveExample(){if(!exampleMode)return;exampleMode=false;if(!col)return;histMute++;try{col.doc("started").set({kind:"started"}).catch(()=>{});RULES.forEach(r=>col.doc("rec_"+r.id).set(ruleDoc(r)).catch(()=>{}));Object.keys(PM).forEach(k=>col.doc("pm_"+k).set(pmDoc(k)).catch(()=>{}))}finally{histMute--}}
 function editMonth(fn,y=P.y,m=P.m){leaveExample();const k=mk(y,m);if(!PM[k])PM[k]=rawMonth(y,m);fn(PM[k]);if(!col)return;DIRTY.add(k);later("m"+k,()=>{DIRTY.delete(k);if(PM[k])col.doc("pm_"+k).set(pmDoc(k)).catch(()=>toast(t("tFail")))},150)}
@@ -1038,7 +1054,7 @@ function yearScroll(){const sc=$("y_sc"),th=sc.querySelector("th.cur"),first=sc.
 const fmtA=v=>{const a=Math.round((+v||0)*100)/100;return a?a.toLocaleString("sv-SE",a%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0}):""},parseA=v=>Math.round((+String(v).replace(/[\s\u00a0\u202f]/g,"").replace(",",".")||0)*100)/100;
 function rowHtml(rw,name,amt,i,extra,key){const k=key||`data-ix="${i}"`,ph=t("linePh");return `<div class="lnw"><div class="ln"><input class="nm" type="text" id="${rw}_n${i}" data-rw="${rw}" data-f="n" ${k} value="${esc(name)}" maxlength="40" placeholder="${ph}" aria-label="${ph}"><span class="amw"><input class="am" type="text" inputmode="decimal" id="${rw}_a${i}" data-rw="${rw}" data-f="a" ${k} value="${fmtA(amt)}" placeholder="0" aria-label="kr"><span>kr</span></span><button class="x" data-delrw="${rw}" ${k} aria-label="${t("del")}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>${extra||""}<div class="subslot"></div></div>`}
 function buildSheet(){const md=cur();
-  RW.forEach(rw=>{const one=(r,i)=>{const key=r.rid?`data-rid="${r.rid}"`:`data-ix="${r.ix}"`;const h=rowHtml(rw,r.n,r.a,i,(rw==="vars"?spendBar(r):"")+`<div class="rmeta"><button class="grip" data-grip="${rw}" ${key} aria-label="${tx("Dra för att flytta","Drag to move")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6.5" r="1.4"/><circle cx="15" cy="6.5" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="17.5" r="1.4"/><circle cx="15" cy="17.5" r="1.4"/></svg></button>${rw==="vars"?buyChip(r,key):""}${doneChip(rw,r,key)}<button class="freq ${r.skip?"skip":r.rid?"on":""}" ${r.skip?`data-rdel="${r.rid}"`:`data-rs="${rw}"`} ${key}>${esc(chip(r))}</button>${accChip(rw,r,key)}</div>`,key);return r.done&&rw!=="inc"&&!r.skip?h.replace('<div class="lnw">','<div class="lnw isdone">'):h};
+  RW.forEach(rw=>{const one=(r,i)=>{const key=r.rid?`data-rid="${r.rid}"`:`data-ix="${r.ix}"`;const h=rowHtml(rw,r.n,r.a,i,(rw==="vars"?spendBar(r):"")+`<div class="rmeta"><button class="grip" data-grip="${rw}" ${key} aria-label="${tx("Dra för att flytta","Drag to move")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6.5" r="1.4"/><circle cx="15" cy="6.5" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="17.5" r="1.4"/><circle cx="15" cy="17.5" r="1.4"/></svg></button>${rowTools(rw,r,key)}</div>`,key);return r.done&&rw!=="inc"&&!r.skip?h.replace('<div class="lnw">',`<div class="lnw isdone${r.arc?" isarc":""}">`):h};
     $("l_"+rw).innerHTML=groupRows(rw,md[rw],one);md[rw].forEach((r,i)=>{if(r.skip)$(rw+"_a"+i).readOnly=true})});document.querySelectorAll("#b .lnw").forEach(subHintFor);paintOpen()}
 /* Goals can be folded to show just the name. Which ones are folded is remembered on this device. */
 let GF=new Set();try{GF=new Set(JSON.parse(localStorage.getItem("kronkoll.gfold")||"[]"))}catch(e){}
@@ -1173,7 +1189,7 @@ const THEMES=[["midnatt","Midnattssol","Midnight Sun","Lila kväll med varma ton
 const TCOL={"midnatt":["#6a3fc0","#e0566f","#f59a3c"],"skog":["#1f6b47","#6ea832","#c79a2e"],"hav":["#49b4d8","#62d6c0","#9dc3f0"],"norrsken":["#7a3ff0","#12d8a0","#2f9cf0"],"korsbar":["#f28bb0","#f6b4a0","#c79ae8"]};
 /* Add a new entry at the top whenever the app changes. "to" says where Take me there should go. */
 const CHANGELOG=[
-{v:"4.5",d:"30 nov 2026",i:[["b","#l_vars",["Köp på rörliga utgifter","Purchases on variable expenses"],["Öppna en rörlig utgift, till exempel Mat, och tryck Köp. Skriv beloppet när du har handlat, så ser du hur mycket som är använt och kvar. Bara det som går över planen minskar Kvar att leva på.","Open a variable expense, for example Food, and tap Purchases. Enter the amount after you shop to see what is used and left. Only what goes over the plan lowers Left to live on."]],["c","#f_payday",["Lönedag","Payday"],["Ange din lönedag under Inställningar. Översikt räknar då kvar per dag fram till nästa lön, och månaden börjar på lönedagen.","Set your payday in Settings. Overview then counts per day until your next pay, and the month starts on payday."]],["b","#l_items",["Kortare rader och egen ordning","Shorter rows and your own order"],["Raderna i Budget är en rad tills du trycker på dem. Dra i greppet ⠿ för att ändra ordningen, en linje visar var raden hamnar. När raden är öppen finns Köp och Överfört först, så du kan markera en utgift som överförd med ett tryck eller genom att svepa. Spenderat heter nu Utgifter.","Budget rows are one line until you tap them. Drag the ⠿ grip to change the order; a line shows where the row lands. An open row has Purchases and Transferred first, so you can mark an expense as transferred with a tap or a swipe. Spent is now called Expenses."]],["s","#s_goals",["Hur långt målen har kommit","How far goals have come"],["Varje sparmål visar en stapel och när det är klart om du fortsätter spara som de senaste tre månaderna.","Each savings goal shows a bar and when it is done if you keep saving like the last three months."]]]},
+{v:"4.5",d:"30 nov 2026",i:[["b","#l_vars",["Köp på rörliga utgifter","Purchases on variable expenses"],["Öppna en rörlig utgift, till exempel Mat, och tryck Köp. Skriv beloppet när du har handlat, så ser du hur mycket som är använt och kvar. Bara det som går över planen minskar Kvar att leva på.","Open a variable expense, for example Food, and tap Purchases. Enter the amount after you shop to see what is used and left. Only what goes over the plan lowers Left to live on."]],["c","#f_payday",["Lönedag","Payday"],["Ange din lönedag under Inställningar. Översikt räknar då kvar per dag fram till nästa lön, och månaden börjar på lönedagen.","Set your payday in Settings. Overview then counts per day until your next pay, and the month starts on payday."]],["b","#l_items",["Kortare rader och egen ordning","Shorter rows and your own order"],["Raderna i Budget är en rad tills du trycker på dem. Dra i greppet ⠿ för att ändra ordningen, en linje visar var raden hamnar. En öppen rad har fyra lika stora knappar: Köp, Överfört, hur ofta och konto. Överfört markerar raden där den står, och ett svep flyttar den till gruppen Överfört. Spenderat heter nu Utgifter.","Budget rows are one line until you tap them. Drag the ⠿ grip to change the order; a line shows where the row lands. An open row has four equal buttons: Buy, Transferred, how often and account. Transferred marks the row where it is, and a swipe moves it to the Transferred group. Spent is now called Expenses."]],["s","#s_goals",["Hur långt målen har kommit","How far goals have come"],["Varje sparmål visar en stapel och när det är klart om du fortsätter spara som de senaste tre månaderna.","Each savings goal shows a bar and when it is done if you keep saving like the last three months."]]]},
 {v:"4.4",d:"30 nov 2026",i:[["b","#l_items",["Kategorier","Categories"],["Tryck på Ny kategori under Inkomster, Fasta eller Rörliga och ge den ett namn. Dra en rad i greppet ⠿ för att flytta den dit. Kategorier kan fällas ihop och visar antal och summa.","Tap New category under Income, Fixed or Variable and name it. Drag a row by its ⠿ grip to move it there. Categories fold and show count and total."]],["b","#l_items",["Svep för Överfört","Swipe for Transferred"],["Svep en fast eller rörlig utgift åt höger när pengarna är flyttade. Den hamnar i Överfört längst ner. Svep igen för att flytta tillbaka. På dator drar du den till Överfört.","Swipe a fixed or variable expense to the right once the money is moved. It goes to Transferred at the bottom. Swipe again to move it back. On a computer, drag it to Transferred."]]]},
 {v:"4.3",d:"27 nov 2026",i:[["b","#l_items",["Överfört","Transferred"],["Under varje fast och rörlig utgift kan du bocka av Överfört när pengarna är flyttade. Rubriken visar hur många som är klara, och Översikt visar vad som är kvar att föra över. Varje ny månad börjar oavbockad.","Under each fixed and variable expense you can tick Transferred once the money is moved. The header shows how many are done, and Overview shows what is left to transfer. Each new month starts unticked."]],["b","#acc_btn",["Bocka av flyttar","Tick off moves"],["Flyttarna på lönedagen under Konton kan också bockas av.","The payday moves under Accounts can be ticked off too."]]]},
 {v:"4.2",d:"21 nov 2026",i:[["b","#b_spent",["Avrundade summor","Rounded totals"],["Spenderat och Kvar att leva på visas i hela kronor, även när raderna har ören.","Spent and Left to live on show whole kronor, even when rows have öre."]],["b","#l_items",["Längre namn får plats","Longer names fit"],["Beloppsfältet är bara så brett som beloppet, så namn som Liseberg julmarknad syns hela.","The amount field is only as wide as the amount, so names like Liseberg julmarknad show in full."]],["b","#l_items",["Konton","Accounts"],["Under en inkomst eller utgift väljer du vilket konto pengarna kommer in på eller dras från. Knappen Konton i titelraden visar vad som ska finnas på varje konto och vad du ska flytta på lönedagen.","Under an income or expense you choose which account the money comes into or leaves from. The Accounts button in the title bar shows what needs to be on each account and what to move on payday."]],["b","#l_items",["Belopp med ören","Amounts with öre"],["Du kan skriva belopp med två decimaler, till exempel 249,50.","You can enter amounts with two decimals, for example 249.50."]]]},
@@ -1331,6 +1347,7 @@ function hone(id,b,a){
     if(!hsame(a.amts,b.amts)||!hsame(a.over,b.over)){const v=x=>{try{return amtOf({...x,skip:[]},kNow)}catch(e){return 0}};return["edit",tx(`${n}: ${kr(v(b))} → ${kr(v(a))}`,`${n}: ${kr(v(b))} → ${kr(v(a))}`)]}
     {const sp=x=>Object.values(x.spent||{}).flat().reduce((s,y)=>s+(+y.a||0),0),d=sp(a)-sp(b);if(d)return[d>0?"add":"del",d>0?tx(`Köp på ${n}: ${kr(d)}`,`Purchase on ${n}: ${kr(d)}`):tx(`Tog bort ett köp på ${n}`,`Removed a purchase on ${n}`)]}
     if(!hsame(a.done||{},b.done||{}))return["edit",Object.keys(a.done||{}).length>Object.keys(b.done||{}).length?tx(`${n} överfört`,`${n} transferred`):tx(`${n} inte överfört`,`${n} not transferred`)];
+    if(!hsame(a.arc||{},b.arc||{}))return["edit",tx(`Flyttade ${n}`,`Moved ${n}`)];
     if((a.acc||"")!==(b.acc||""))return["edit",tx(`Bytte konto för ${n}`,`Changed the account for ${n}`)];
     if((a.cat||"")!==(b.cat||"")||a.o!==b.o)return["edit",tx(`Flyttade ${n}`,`Moved ${n}`)];
     return["edit",tx(`Ändrade när ${n} betalas`,`Changed when ${n} is paid`)]}
@@ -1658,7 +1675,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
     const keep={};DIRTY.forEach(k=>{if(PM[k])keep[k]=PM[k]});const keepR=RULES.filter(r=>DIRTYR.has(r.id)),real=snap.docs.some(d=>/^(pm|rec|dep|exp|hold|sub|loan)_|^started$/.test(d.id)),ex=exampleMode&&!real;if(!ex){exampleMode=false;PM={};RULES=[]}deps=[];HOLD=[];SL=[];LO=[];allIds=snap.docs.map(d=>d.id);const old=S.lang;let sawGoals=false;const MIG=[];
     snap.docs.forEach(d=>{const v=d.data()||{};
       if(d.id==="plan"){["saved","buf","lifePct","adults","taxT","taxPay","taxPct","payH","payR","taxCol","zoom","iskV","iskIn","iskP","rateGoal","payday"].forEach(k=>{if(typeof v[k]==="number")S[k]=v[k]});["taxKom","taxFors"].forEach(k=>{if(typeof v[k]==="string")S[k]=v[k]});if(v.bg2==="mist"||v.bg2==="lines"){S.bg=v.bg2;S.bgPick=true}["taxKy","hc"].forEach(k=>{if(typeof v[k]==="boolean")S[k]=v[k]});applyRead();if(v.taxMode==="t"||v.taxMode==="p")S.taxMode=v.taxMode;if(typeof v.theme==="string")S.theme=v.theme;if(typeof v.toasts==="boolean")S.toasts=v.toasts;if(typeof v.sound==="boolean")S.sound=v.sound;if(typeof v.click==="boolean")S.click=v.click;if(typeof v.motion==="boolean"){S.motion=v.motion;FX.setMotion()}if(typeof v.recV==="number")S.recV=v.recV;if(v.lang==="sv"||v.lang==="en")S.lang=v.lang}
-      else if(v.kind==="pm"){const rows=a=>Array.isArray(a)?a.filter(i=>i&&typeof i.a==="number").map(i=>({n:String(i.n||""),a:i.a,...(i.d?{d:String(i.d)}:{}),...(i.acc?{acc:String(i.acc)}:{}),...(i.done?{done:String(i.done)}:{}),...(i.cat?{cat:String(i.cat)}:{}),...(Array.isArray(i.spent)&&i.spent.length?{spent:spL(i.spent)}:{}),...(typeof i.o==="number"?{o:i.o}:{})})):[];let its=rows(v.items),vr=rows(v.vars);if(!Array.isArray(v.vars)){vr=its.filter(i=>VARS.test(i.n));its=its.filter(i=>!VARS.test(i.n))}const inc=Array.isArray(v.inc)?rows(v.inc):[["Jobb",+v.job||0],["CSN",+v.csn||0]].filter((r,i)=>r[1]>0||i===0).map(([n,a])=>({n,a}));PM[d.id.slice(3)]={inc,items:its,vars:vr,...(Array.isArray(v.split)?{split:v.split.filter(l=>l&&typeof l.a==="number").map(l=>({k:String(l.k||""),n:String(l.n||""),a:l.a}))}:{})}}
+      else if(v.kind==="pm"){const rows=a=>Array.isArray(a)?a.filter(i=>i&&typeof i.a==="number").map(i=>({n:String(i.n||""),a:i.a,...(i.d?{d:String(i.d)}:{}),...(i.acc?{acc:String(i.acc)}:{}),...(i.done?{done:String(i.done)}:{}),...(i.cat?{cat:String(i.cat)}:{}),...(Array.isArray(i.spent)&&i.spent.length?{spent:spL(i.spent)}:{}),...(i.arc?{arc:1}:{}),...(typeof i.o==="number"?{o:i.o}:{})})):[];let its=rows(v.items),vr=rows(v.vars);if(!Array.isArray(v.vars)){vr=its.filter(i=>VARS.test(i.n));its=its.filter(i=>!VARS.test(i.n))}const inc=Array.isArray(v.inc)?rows(v.inc):[["Jobb",+v.job||0],["CSN",+v.csn||0]].filter((r,i)=>r[1]>0||i===0).map(([n,a])=>({n,a}));PM[d.id.slice(3)]={inc,items:its,vars:vr,...(Array.isArray(v.split)?{split:v.split.filter(l=>l&&typeof l.a==="number").map(l=>({k:String(l.k||""),n:String(l.n||""),a:l.a}))}:{})}}
       else if(v.kind==="hold"&&typeof v.qty==="number")HOLD.push({id:String(v.id),ref:String(v.ref||""),name:String(v.name||""),qty:v.qty,cost:+v.cost||0,...(typeof v.manual==="number"?{manual:v.manual}:{})});
       else if(v.kind==="cats"){if(!catsDirty)RW.forEach(t=>{CATS[t]=Array.isArray(v[t])?v[t].map(c=>({k:String(c.k),n:String(c.n||"")})):[]})}
       else if(v.kind==="accounts"){if(!accDirty){if(Array.isArray(v.list))ACC=v.list.map(a=>({k:String(a.k),n:String(a.n||"")}));ACCD=v.done&&typeof v.done==="object"?{...v.done}:{}}}
@@ -1666,7 +1683,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
       else if(v.kind==="loan"&&typeof v.bal==="number")LO.push({id:String(v.id),n:String(v.n||""),ty:String(v.ty||"annat"),bal:v.bal,r:+v.r||0,pay:+v.pay||0});
       else if(v.kind==="sub"&&typeof v.a==="number")SL.push({id:String(v.id),n:String(v.n||""),a:v.a,f:v.f==="q"||v.f==="y"?v.f:"m",d:String(v.d||""),off:!!v.off});
       else if(v.kind==="rec"&&v.sub){MIG.push(v)}
-      else if(v.kind==="rec"&&Array.isArray(v.amts)&&v.amts.length&&!ex)RULES.push({id:String(v.id),t:v.t,n:String(v.n||""),freq:v.freq,date:String(v.date),ds:!!v.ds,amts:v.amts.map(x=>({f:String(x.f),a:+x.a||0})),end:v.end||null,over:v.over&&typeof v.over==="object"?{...v.over}:{},skip:Array.isArray(v.skip)?[...v.skip]:[],...(v.acc?{acc:String(v.acc)}:{}),...(v.done&&typeof v.done==="object"?{done:{...v.done}}:{}),...(v.cat?{cat:String(v.cat)}:{}),...(v.spent&&typeof v.spent==="object"?{spent:Object.fromEntries(Object.entries(v.spent).filter(([,l])=>Array.isArray(l)&&l.length).map(([k,l])=>[k,spL(l)]))}:{}),...(typeof v.o==="number"?{o:v.o}:{})});
+      else if(v.kind==="rec"&&Array.isArray(v.amts)&&v.amts.length&&!ex)RULES.push({id:String(v.id),t:v.t,n:String(v.n||""),freq:v.freq,date:String(v.date),ds:!!v.ds,amts:v.amts.map(x=>({f:String(x.f),a:+x.a||0})),end:v.end||null,over:v.over&&typeof v.over==="object"?{...v.over}:{},skip:Array.isArray(v.skip)?[...v.skip]:[],...(v.acc?{acc:String(v.acc)}:{}),...(v.done&&typeof v.done==="object"?{done:{...v.done}}:{}),...(v.cat?{cat:String(v.cat)}:{}),...(v.spent&&typeof v.spent==="object"?{spent:Object.fromEntries(Object.entries(v.spent).filter(([,l])=>Array.isArray(l)&&l.length).map(([k,l])=>[k,spL(l)]))}:{}),...(typeof v.o==="number"?{o:v.o}:{}),...(v.arc&&typeof v.arc==="object"?{arc:Object.fromEntries(Object.keys(v.arc).filter(k=>v.arc[k]).map(k=>[k,1]))}:{})});
       else if(typeof v.amount==="number")deps.push({id:d.id,amount:v.amount,note:v.note||"",at:v.at||0,pot:v.pot||"",potN:v.potN||""})});
     Object.assign(PM,keep);
     /* Subscriptions that were first saved as budget lines move out of the budget, once. */
@@ -1678,6 +1695,8 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
     keepR.forEach(r=>{const i=RULES.findIndex(x=>x.id===r.id);if(i>=0)RULES[i]=r;else RULES.push(r)});
     /* Budgets saved before repeating lines existed: the latest month's lines become monthly, as they used to carry over. */
     if(!exampleMode&&!S.recV){S.recV=1;persist();const ks=Object.keys(PM).sort(),K=ks[ks.length-1];if(!RULES.length&&K){const date=K.replace("_","-")+"-01";RW.forEach(tp=>{PM[K][tp].forEach(x=>{if(x.n||x.a)newRule(tp,x.n,x.a,"m",date,false)});PM[K][tp]=[]});col.doc("pm_"+K).set(pmDoc(K)).catch(()=>{})}}
+    /* Rows swiped to Överfört before the Överfört button stayed in place: keep them in the Överfört group, once. */
+    if(!exampleMode)migrateArc();
     if(!seenData){seenData=true;P=thisMonth();if(hasData()&&!WIDE.matches)$("d_inc").open=false}
     if(!exampleMode&&real&&!snap.docs.some(d=>d.id==="started"))col.doc("started").set({kind:"started"}).catch(()=>{});
     applyTheme();
@@ -1847,8 +1866,8 @@ function doneSum(md){let n=0,d=0,left=0;["items","vars"].forEach(t=>md[t].forEac
 function renderDoneCounts(){const md=monthData(P.y,P.m);["items","vars"].forEach(t=>{const rows=md[t].filter(r=>!r.skip&&r.a>0),d=rows.filter(r=>r.done).length,el=$("dc_"+t);
   el.innerHTML=rows.length?`<span>${tx(`${d} av ${rows.length} överförda`,`${d} of ${rows.length} transferred`)}</span><i class="dcbar"><i style="width:${Math.round(d/rows.length*100)}%"></i></i>`:"";el.classList.toggle("all",rows.length>0&&d===rows.length)})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-done]");if(!b)return;const rw=b.dataset.done,k=mk(P.y,P.m),now=todayISO();
-  if(b.dataset.rid){const r=RULES.find(x=>x.id===b.dataset.rid);if(!r)return;r.done={...(r.done||{})};if(r.done[k])delete r.done[k];else r.done[k]=now;saveRule(r)}
-  else{const ix=+b.dataset.ix;editMonth(md=>{const x=md[rw][ix];if(!x)return;if(x.done)delete x.done;else x.done=now})}
+  if(b.dataset.rid){const r=RULES.find(x=>x.id===b.dataset.rid);if(!r)return;r.done={...(r.done||{})};if(r.done[k]){delete r.done[k];if(r.arc){r.arc={...r.arc};delete r.arc[k]}}else r.done[k]=now;saveRule(r)}
+  else{const ix=+b.dataset.ix;editMonth(md=>{const x=md[rw][ix];if(!x)return;if(x.done){delete x.done;delete x.arc}else x.done=now})}
   buildSheet();render()});
 /* Categories in Budget, drag and drop between them, and swipe right for "Överfört".
    - Each section (income, fixed, variable) has its own categories, stored in one "cats" doc. A row keeps its category in `cat`.
@@ -1864,7 +1883,7 @@ function saveCats(){leaveExample();if(!col)return;catsDirty=true;later("cats",()
 const chev='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 /* Build one section's list: uncategorised rows, then each category, then Överfört (fixed and variable only). */
-function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a||0),0),all=rows.map((r,i)=>({r,i})).sort((a,b)=>ordOf(a)-ordOf(b)),isDone=x=>rw!=="inc"&&x.r.done&&!x.r.skip;
+function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a||0),0),all=rows.map((r,i)=>({r,i})).sort((a,b)=>ordOf(a)-ordOf(b)),isDone=x=>rw!=="inc"&&x.r.done&&x.r.arc&&!x.r.skip;
   const live=all.filter(x=>!isDone(x)),done=all.filter(isDone),inCat=k=>live.filter(x=>x.r.cat===k),loose=live.filter(x=>!x.r.cat||!catOf(rw,x.r.cat));
   const info=l=>l.length?`${l.length} · ${kr(sum(l))}`:"";
   let h=`<div class="cgrp loose" data-drop="${rw}|">${loose.map(x=>one(x.r,x.i)).join("")}</div>`;
@@ -1877,8 +1896,8 @@ function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a
 
 /* What a grip or row refers to, and how to change its category or its Överfört tick. */
 function rowRefOf(el,rw){const rid=el.dataset.rid,ix=el.dataset.ix,k=mk(P.y,P.m);
-  if(rid){const r=RULES.find(x=>x.id===rid);return{rw,setO:n=>{if(r&&r.o!==n){r.o=n;saveRule(r)}},setCat:c=>{if(!r)return;if(c)r.cat=c;else delete r.cat;saveRule(r)},setDone:on=>{if(!r)return;r.done={...(r.done||{})};if(on)r.done[k]=todayISO();else delete r.done[k];saveRule(r)}}}
-  return{rw,setO:n=>{const x=rawMonth(P.y,P.m)[rw][+ix];if(x&&x.o!==n)editMonth(md=>{const y=md[rw][+ix];if(y)y.o=n})},setCat:c=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(c)x.cat=c;else delete x.cat}),setDone:on=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(on)x.done=todayISO();else delete x.done})}}
+  if(rid){const r=RULES.find(x=>x.id===rid);return{rw,setO:n=>{if(r&&r.o!==n){r.o=n;saveRule(r)}},setCat:c=>{if(!r)return;if(c)r.cat=c;else delete r.cat;saveRule(r)},setDone:on=>{if(!r)return;r.done={...(r.done||{})};r.arc={...(r.arc||{})};if(on){r.done[k]=r.done[k]||todayISO();r.arc[k]=1}else{delete r.done[k];delete r.arc[k]}saveRule(r)}}}
+  return{rw,setO:n=>{const x=rawMonth(P.y,P.m)[rw][+ix];if(x&&x.o!==n)editMonth(md=>{const y=md[rw][+ix];if(y)y.o=n})},setCat:c=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(c)x.cat=c;else delete x.cat}),setDone:on=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(on){x.done=x.done||todayISO();x.arc=1}else{delete x.done;delete x.arc}})}}
 
 /* New category, rename, remove, fold. */
 document.addEventListener("click",e=>{if(!e.target.closest)return;
@@ -1911,7 +1930,7 @@ function moveDR(e){if(!DR)return;const z=parseFloat(getComputedStyle(document.bo
   const H=innerHeight;if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>H-110)scrollBy(0,12)}
 document.addEventListener("pointermove",e=>{if(DR&&e.pointerId===DR.id){e.preventDefault();moveDR(e)}},{passive:false});
 function endDR(e,cancel){if(!DR)return;const d=DR;DR=null;d.ghost.remove();d.line.remove();d.row.classList.remove("dragging");if(d.over)d.over.classList.remove("dropon");
-  if(cancel||!d.over)return;const k=d.over.dataset.drop.split("|")[1],ref=rowRefOf(d.g,d.rw),wasDone=d.row.classList.contains("isdone");
+  if(cancel||!d.over)return;const k=d.over.dataset.drop.split("|")[1],ref=rowRefOf(d.g,d.rw),wasDone=d.row.classList.contains("isarc");
   if(k==="__done"){if(!wasDone){ref.setDone(true);flashDone()}}
   else{if(wasDone)ref.setDone(false);ref.setCat(k);
     if(d.cont){const rows=[...d.cont.children].filter(el=>el.classList.contains("lnw")&&el!==d.row),at=d.before?rows.indexOf(d.before):-1;rows.splice(at<0?rows.length:at,0,d.row);
@@ -1923,13 +1942,13 @@ document.addEventListener("pointercancel",e=>{if(DR&&e.pointerId===DR.id)endDR(e
 /* Swipe right on a fixed or variable expense: green "Överfört" shows behind it; past a third of the width it is moved. */
 let SW=null;
 document.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"||DR)return;const row=e.target.closest&&e.target.closest("#l_items .lnw,#l_vars .lnw");if(!row||e.target.closest("[data-grip],.x"))return;
-  const key=row.querySelector("[data-grip]");if(!key||row.querySelector(".freq.skip"))return;SW={row,key,x0:e.clientX,y0:e.clientY,dx:0,on:false,id:e.pointerId,w:row.offsetWidth}},true);
+  const key=row.querySelector("[data-grip]");if(!key||row.querySelector(".rt.skip"))return;SW={row,key,x0:e.clientX,y0:e.clientY,dx:0,on:false,id:e.pointerId,w:row.offsetWidth}},true);
 document.addEventListener("pointermove",e=>{if(!SW||e.pointerId!==SW.id)return;const dx=e.clientX-SW.x0,dy=e.clientY-SW.y0;
-  if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){SW=null;return}if(dx>12&&dx>Math.abs(dy)*1.3){SW.on=true;SW.row.classList.add("swiping");SW.row.dataset.swl=SW.row.classList.contains("isdone")?tx("↩ Tillbaka","↩ Back"):tx("✓ Överfört","✓ Transferred");if(document.activeElement&&SW.row.contains(document.activeElement))document.activeElement.blur()}else return}
+  if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){SW=null;return}if(dx>12&&dx>Math.abs(dy)*1.3){SW.on=true;SW.row.classList.add("swiping");SW.row.dataset.swl=SW.row.classList.contains("isarc")?tx("↩ Tillbaka","↩ Back"):tx("✓ Överfört","✓ Transferred");if(document.activeElement&&SW.row.contains(document.activeElement))document.activeElement.blur()}else return}
   SW.dx=Math.max(0,dx);SW.row.style.setProperty("--sx",SW.dx+"px");SW.row.classList.toggle("swok",SW.dx>SW.w*.33)},{passive:true});
 function endSW(cancel){if(!SW)return;const s=SW;SW=null;if(!s.on)return;const ok=!cancel&&s.dx>s.w*.33;s.row.classList.remove("swok");
   if(!ok){s.row.style.setProperty("--sx","0px");setTimeout(()=>s.row.classList.remove("swiping"),220);return}
-  s.row.style.setProperty("--sx",(s.w+20)+"px");const back=s.row.classList.contains("isdone"),ref=rowRefOf(s.key,s.key.dataset.grip);
+  s.row.style.setProperty("--sx",(s.w+20)+"px");const back=s.row.classList.contains("isarc"),ref=rowRefOf(s.key,s.key.dataset.grip);
   const go_=()=>{ref.setDone(!back);if(!back)flashDone();buildSheet();render()};
   if(matchMedia("(prefers-reduced-motion:reduce)").matches||!s.row.animate)return go_();
   setTimeout(()=>{const h=s.row.offsetHeight;s.row.animate([{height:h+"px",marginTop:"7px",opacity:1},{height:"0px",marginTop:"0px",opacity:0,paddingTop:"0px",paddingBottom:"0px",borderTopWidth:"0px",borderBottomWidth:"0px"}],{duration:200,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"}).onfinish=go_},170)}
@@ -2016,6 +2035,29 @@ function paintGoalProg(bufTarget){G.forEach(g=>{const el=$("gp_"+g.k);if(!el)ret
 /* The goal chips on Sparande scroll sideways: the edges fade when there is more to see that way. */
 function chipFade(){const c=$("s_chips");if(!c)return;const m=c.scrollWidth-c.clientWidth;c.classList.toggle("fl",c.scrollLeft>2);c.classList.toggle("fr",m>2&&c.scrollLeft<m-2)}
 $("s_chips").addEventListener("scroll",chipFade,{passive:true});addEventListener("resize",chipFade);
+/* The tools under an open budget row: equal tiles with an icon and a short word, so they line up and keep their size
+   whatever you choose. The full text (dates, account names, how often) is in the label for screen readers and on hover. */
+function rtIcon(n){const P_={buy:'<path d="M3.5 5h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1L20 9H6.6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>',
+  done:'<circle cx="12" cy="12" r="8.5"/>',doneOn:'<circle cx="12" cy="12" r="9" class="fillc"/><path d="m8 12.3 2.8 2.8 5.2-5.6"/>',
+  rep:'<path d="M17 3.5l3 3-3 3"/><path d="M20 6.5H8.5A4.5 4.5 0 0 0 4 11v.5"/><path d="M7 20.5l-3-3 3-3"/><path d="M4 17.5h11.5A4.5 4.5 0 0 0 20 13v-.5"/>',
+  once:'<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  skip:'<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',
+  acc:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17"/>'};return`<svg viewBox="0 0 24 24" aria-hidden="true">${P_[n]}</svg>`}
+function rtile(cls,attrs,icon,word,label){return`<button class="rt${cls?" "+cls:""}" ${attrs} aria-label="${esc(label)}" title="${esc(label)}">${icon}<span>${esc(word)}</span></button>`}
+function rowTools(rw,r,key){let h="";
+  if(rw==="vars"&&!r.skip){const u=spentSum(r),a=r.a||0;
+    h+=rtile(u>a?"on over":u?"on":"",`data-buy="vars" ${key}`,rtIcon("buy"),u?krr(u):tx("Köp","Buy"),u?tx(`Använt ${krr(u)} av ${krr(a)}, tryck för köp`,`Used ${krr(u)} of ${krr(a)}, tap for purchases`):tx("Lägg till köp","Add purchase"))}
+  if(rw!=="inc"&&!r.skip){const on=!!r.done;
+    h+=rtile(on?"good":"",`data-done="${rw}" ${key} aria-pressed="${on}"`,rtIcon(on?"doneOn":"done"),tx("Överfört","Transferred"),on?tx(`Överfört ${shortD(r.done)}, tryck för att ångra`,`Transferred ${shortD(r.done)}, tap to undo`):tx("Markera som överfört","Mark as transferred"))}
+  const f=r.skip?"skip":r.rid?r.freq:"o",word=f==="skip"?tx("Pausad","Paused"):f==="m"?tx("Månad","Monthly"):f==="q"?tx("Kvartal","Quarterly"):f==="y"?tx("År","Yearly"):tx("Engång","One time");
+  h+=rtile(f==="skip"?"skip":"",(r.skip?`data-rdel="${r.rid}"`:`data-rs="${rw}"`)+" "+key,rtIcon(f==="skip"?"skip":f==="o"?"once":"rep"),word,chip(r));
+  const ac=r.acc&&accOf(r.acc);
+  h+=rtile(ac?"on":"",`data-acc="${rw}" ${key}`,ac?`<i class="accdot" style="background:${accCol(ac.k)}"></i>`:rtIcon("acc"),ac?ac.n:tx("Konto","Account"),ac?(rw==="inc"?tx(`Kommer in på ${ac.n}`,`Arrives on ${ac.n}`):tx(`Betalas från ${ac.n}`,`Paid from ${ac.n}`)):tx("Välj konto","Choose account"));
+  return`<div class="rtools">${h}</div>`}
+function migrateArc(){try{if(localStorage.getItem("kronkoll.arcmig"))return;localStorage.setItem("kronkoll.arcmig","1")}catch(e){return}
+  histMute++;setTimeout(()=>histMute--,800);
+  RULES.forEach(r=>{const ks=Object.keys(r.done||{});if(ks.length&&ks.some(k=>!(r.arc||{})[k])){r.arc={...(r.arc||{})};ks.forEach(k=>r.arc[k]=1);saveRule(r)}});
+  Object.keys(PM).forEach(k=>{const w=PM[k];if(RW.some(t=>(w[t]||[]).some(x=>x.done&&!x.arc))){const[y,m]=k.split("_").map(Number);editMonth(md=>RW.forEach(t=>(md[t]||[]).forEach(x=>{if(x.done)x.arc=1})),y,m-1)}})}
 </script>
 
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>

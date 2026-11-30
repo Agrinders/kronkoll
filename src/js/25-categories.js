@@ -12,7 +12,7 @@ function saveCats(){leaveExample();if(!col)return;catsDirty=true;later("cats",()
 const chev='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 /* Build one section's list: uncategorised rows, then each category, then Överfört (fixed and variable only). */
-function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a||0),0),all=rows.map((r,i)=>({r,i})).sort((a,b)=>ordOf(a)-ordOf(b)),isDone=x=>rw!=="inc"&&x.r.done&&!x.r.skip;
+function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a||0),0),all=rows.map((r,i)=>({r,i})).sort((a,b)=>ordOf(a)-ordOf(b)),isDone=x=>rw!=="inc"&&x.r.done&&x.r.arc&&!x.r.skip;
   const live=all.filter(x=>!isDone(x)),done=all.filter(isDone),inCat=k=>live.filter(x=>x.r.cat===k),loose=live.filter(x=>!x.r.cat||!catOf(rw,x.r.cat));
   const info=l=>l.length?`${l.length} · ${kr(sum(l))}`:"";
   let h=`<div class="cgrp loose" data-drop="${rw}|">${loose.map(x=>one(x.r,x.i)).join("")}</div>`;
@@ -25,8 +25,8 @@ function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a
 
 /* What a grip or row refers to, and how to change its category or its Överfört tick. */
 function rowRefOf(el,rw){const rid=el.dataset.rid,ix=el.dataset.ix,k=mk(P.y,P.m);
-  if(rid){const r=RULES.find(x=>x.id===rid);return{rw,setO:n=>{if(r&&r.o!==n){r.o=n;saveRule(r)}},setCat:c=>{if(!r)return;if(c)r.cat=c;else delete r.cat;saveRule(r)},setDone:on=>{if(!r)return;r.done={...(r.done||{})};if(on)r.done[k]=todayISO();else delete r.done[k];saveRule(r)}}}
-  return{rw,setO:n=>{const x=rawMonth(P.y,P.m)[rw][+ix];if(x&&x.o!==n)editMonth(md=>{const y=md[rw][+ix];if(y)y.o=n})},setCat:c=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(c)x.cat=c;else delete x.cat}),setDone:on=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(on)x.done=todayISO();else delete x.done})}}
+  if(rid){const r=RULES.find(x=>x.id===rid);return{rw,setO:n=>{if(r&&r.o!==n){r.o=n;saveRule(r)}},setCat:c=>{if(!r)return;if(c)r.cat=c;else delete r.cat;saveRule(r)},setDone:on=>{if(!r)return;r.done={...(r.done||{})};r.arc={...(r.arc||{})};if(on){r.done[k]=r.done[k]||todayISO();r.arc[k]=1}else{delete r.done[k];delete r.arc[k]}saveRule(r)}}}
+  return{rw,setO:n=>{const x=rawMonth(P.y,P.m)[rw][+ix];if(x&&x.o!==n)editMonth(md=>{const y=md[rw][+ix];if(y)y.o=n})},setCat:c=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(c)x.cat=c;else delete x.cat}),setDone:on=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(on){x.done=x.done||todayISO();x.arc=1}else{delete x.done;delete x.arc}})}}
 
 /* New category, rename, remove, fold. */
 document.addEventListener("click",e=>{if(!e.target.closest)return;
@@ -59,7 +59,7 @@ function moveDR(e){if(!DR)return;const z=parseFloat(getComputedStyle(document.bo
   const H=innerHeight;if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>H-110)scrollBy(0,12)}
 document.addEventListener("pointermove",e=>{if(DR&&e.pointerId===DR.id){e.preventDefault();moveDR(e)}},{passive:false});
 function endDR(e,cancel){if(!DR)return;const d=DR;DR=null;d.ghost.remove();d.line.remove();d.row.classList.remove("dragging");if(d.over)d.over.classList.remove("dropon");
-  if(cancel||!d.over)return;const k=d.over.dataset.drop.split("|")[1],ref=rowRefOf(d.g,d.rw),wasDone=d.row.classList.contains("isdone");
+  if(cancel||!d.over)return;const k=d.over.dataset.drop.split("|")[1],ref=rowRefOf(d.g,d.rw),wasDone=d.row.classList.contains("isarc");
   if(k==="__done"){if(!wasDone){ref.setDone(true);flashDone()}}
   else{if(wasDone)ref.setDone(false);ref.setCat(k);
     if(d.cont){const rows=[...d.cont.children].filter(el=>el.classList.contains("lnw")&&el!==d.row),at=d.before?rows.indexOf(d.before):-1;rows.splice(at<0?rows.length:at,0,d.row);
@@ -71,13 +71,13 @@ document.addEventListener("pointercancel",e=>{if(DR&&e.pointerId===DR.id)endDR(e
 /* Swipe right on a fixed or variable expense: green "Överfört" shows behind it; past a third of the width it is moved. */
 let SW=null;
 document.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"||DR)return;const row=e.target.closest&&e.target.closest("#l_items .lnw,#l_vars .lnw");if(!row||e.target.closest("[data-grip],.x"))return;
-  const key=row.querySelector("[data-grip]");if(!key||row.querySelector(".freq.skip"))return;SW={row,key,x0:e.clientX,y0:e.clientY,dx:0,on:false,id:e.pointerId,w:row.offsetWidth}},true);
+  const key=row.querySelector("[data-grip]");if(!key||row.querySelector(".rt.skip"))return;SW={row,key,x0:e.clientX,y0:e.clientY,dx:0,on:false,id:e.pointerId,w:row.offsetWidth}},true);
 document.addEventListener("pointermove",e=>{if(!SW||e.pointerId!==SW.id)return;const dx=e.clientX-SW.x0,dy=e.clientY-SW.y0;
-  if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){SW=null;return}if(dx>12&&dx>Math.abs(dy)*1.3){SW.on=true;SW.row.classList.add("swiping");SW.row.dataset.swl=SW.row.classList.contains("isdone")?tx("↩ Tillbaka","↩ Back"):tx("✓ Överfört","✓ Transferred");if(document.activeElement&&SW.row.contains(document.activeElement))document.activeElement.blur()}else return}
+  if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){SW=null;return}if(dx>12&&dx>Math.abs(dy)*1.3){SW.on=true;SW.row.classList.add("swiping");SW.row.dataset.swl=SW.row.classList.contains("isarc")?tx("↩ Tillbaka","↩ Back"):tx("✓ Överfört","✓ Transferred");if(document.activeElement&&SW.row.contains(document.activeElement))document.activeElement.blur()}else return}
   SW.dx=Math.max(0,dx);SW.row.style.setProperty("--sx",SW.dx+"px");SW.row.classList.toggle("swok",SW.dx>SW.w*.33)},{passive:true});
 function endSW(cancel){if(!SW)return;const s=SW;SW=null;if(!s.on)return;const ok=!cancel&&s.dx>s.w*.33;s.row.classList.remove("swok");
   if(!ok){s.row.style.setProperty("--sx","0px");setTimeout(()=>s.row.classList.remove("swiping"),220);return}
-  s.row.style.setProperty("--sx",(s.w+20)+"px");const back=s.row.classList.contains("isdone"),ref=rowRefOf(s.key,s.key.dataset.grip);
+  s.row.style.setProperty("--sx",(s.w+20)+"px");const back=s.row.classList.contains("isarc"),ref=rowRefOf(s.key,s.key.dataset.grip);
   const go_=()=>{ref.setDone(!back);if(!back)flashDone();buildSheet();render()};
   if(matchMedia("(prefers-reduced-motion:reduce)").matches||!s.row.animate)return go_();
   setTimeout(()=>{const h=s.row.offsetHeight;s.row.animate([{height:h+"px",marginTop:"7px",opacity:1},{height:"0px",marginTop:"0px",opacity:0,paddingTop:"0px",paddingBottom:"0px",borderTopWidth:"0px",borderBottomWidth:"0px"}],{duration:200,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"}).onfinish=go_},170)}

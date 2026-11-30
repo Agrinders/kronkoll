@@ -22,6 +22,7 @@ function hone(id,b,a){
     if(!hsame(a.amts,b.amts)||!hsame(a.over,b.over)){const v=x=>{try{return amtOf({...x,skip:[]},kNow)}catch(e){return 0}};return["edit",tx(`${n}: ${kr(v(b))} → ${kr(v(a))}`,`${n}: ${kr(v(b))} → ${kr(v(a))}`)]}
     {const sp=x=>Object.values(x.spent||{}).flat().reduce((s,y)=>s+(+y.a||0),0),d=sp(a)-sp(b);if(d)return[d>0?"add":"del",d>0?tx(`Köp på ${n}: ${kr(d)}`,`Purchase on ${n}: ${kr(d)}`):tx(`Tog bort ett köp på ${n}`,`Removed a purchase on ${n}`)]}
     if(!hsame(a.done||{},b.done||{}))return["edit",Object.keys(a.done||{}).length>Object.keys(b.done||{}).length?tx(`${n} överfört`,`${n} transferred`):tx(`${n} inte överfört`,`${n} not transferred`)];
+    if(!hsame(a.arc||{},b.arc||{}))return["edit",tx(`Flyttade ${n}`,`Moved ${n}`)];
     if((a.acc||"")!==(b.acc||""))return["edit",tx(`Bytte konto för ${n}`,`Changed the account for ${n}`)];
     if((a.cat||"")!==(b.cat||"")||a.o!==b.o)return["edit",tx(`Flyttade ${n}`,`Moved ${n}`)];
     return["edit",tx(`Ändrade när ${n} betalas`,`Changed when ${n} is paid`)]}
