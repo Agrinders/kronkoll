@@ -1,7 +1,7 @@
 /* Delete in two taps: the first tap turns the grey cross red, the second deletes. It turns grey again after 5 seconds or a tap anywhere else.
    The red state belongs to the row, not the button, so it survives the rows being redrawn between the taps (after a save, for example). */
 let armT=0,armK=null;
-const xKey=x=>["delrw","rid","ix","gdel","del"].map(k=>x.dataset[k]||"").join("|")+"|"+(((x.closest(".lnw,.row")||x).querySelector(".nm")||{}).value||"");
+const xKey=x=>["delrw","rid","ix","gdel","del","cdel","accdel"].map(k=>x.dataset[k]||"").join("|")+"|"+(((x.closest(".lnw,.row")||x).querySelector(".nm")||{}).value||"");
 function paintArm(){document.querySelectorAll(".x.arm").forEach(x=>{if(xKey(x)!==armK){x.classList.remove("arm");x.setAttribute("aria-label",t("del"))}});
   if(armK)document.querySelectorAll(".x:not(.arm)").forEach(x=>{if(xKey(x)===armK){x.classList.add("arm");x.setAttribute("aria-label",tx("Tryck igen för att ta bort","Tap again to delete"))}})}
 function disarm(){clearTimeout(armT);armK=null;paintArm()}

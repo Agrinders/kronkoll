@@ -92,12 +92,20 @@ check('spent and left are rounded',await ev(()=>[b_spent.textContent.includes(',
 // A long row name like "Liseberg julmarknad" fits without being cut
 await ev(()=>{go('b');d_var.open=true;editMonth(md=>{md.vars.push({n:'Liseberg julmarknad',a:1250})});buildSheet();render()});await p.waitForTimeout(300);
 check('long name fits in a row',await ev(()=>{const i=[...document.querySelectorAll('#l_vars .nm')].find(x=>x.value==='Liseberg julmarknad');return i.scrollWidth<=i.clientWidth+1}),true);
-// Överfört: tick a fixed expense, header counts it, Översikt shows what is left, next month starts unticked
-await ev(()=>{go('b');d_out.open=true});await p.waitForTimeout(250);{const n=await ev(()=>monthData(P.y,P.m).items.filter(r=>!r.skip&&r.a>0).length);
-await p.click('#l_items [data-done] >> nth=0');await p.waitForTimeout(300);
-check('transferred tick counts in the header',await ev(()=>[dc_items.textContent.startsWith('1 av '),document.querySelectorAll('#l_items .lnw.isdone').length>=1,document.querySelector('#l_items .donb.on').textContent.startsWith('Överfört ')]),[true,true,true]);check('header counts every expense row',await ev(()=>dc_items.textContent.includes(' av '+monthData(P.y,P.m).items.filter(r=>!r.skip&&r.a>0).length+' ')),true);
+// Överfört by swipe or drag: the row moves to the Överfört group, the header counts it, next month starts unticked
+await ev(()=>{go('b');d_out.open=true});await p.waitForTimeout(250);
+await ev(()=>{rowRefOf(document.querySelector('#l_items .cgrp.loose [data-grip]'),'items').setDone(true);buildSheet();render()});await p.waitForTimeout(250);
+check('transferred row moves to Överfört and is counted',await ev(()=>[dc_items.textContent.startsWith('1 av '),document.querySelectorAll('#l_items .donegrp .lnw').length]),[true,1]);
 check('next month starts unticked',await ev(()=>{const d=new Date(P.y,P.m+1,1);return doneSum(monthData(d.getFullYear(),d.getMonth())).d}),0);
-await p.click('#l_items .donb.on >> nth=0');await p.waitForTimeout(300);check('tick can be undone',await ev(()=>dc_items.textContent.startsWith('0 av')),true)}
+await ev(()=>{rowRefOf(document.querySelector('#l_items .donegrp [data-grip]'),'items').setDone(false);buildSheet();render()});await p.waitForTimeout(250);check('it can be moved back',await ev(()=>dc_items.textContent.startsWith('0 av')),true);
+// Categories: create one, drag a row into it with the grip, fold it, remove it (rows stay)
+await p.click('[data-newcat="items"]');await p.waitForTimeout(250);await p.keyboard.type('Boende');await ev(()=>document.activeElement.blur());await p.waitForTimeout(900);
+{const n0=await ev(()=>document.querySelectorAll('#l_items .lnw').length);const g=p.locator('#l_items .cgrp.loose [data-grip]').last();await g.scrollIntoViewIfNeeded();const gb=await g.boundingBox(),tb=await p.locator('#l_items .cgrp.cat .chead').first().boundingBox();
+await p.mouse.move(gb.x+gb.width/2,gb.y+gb.height/2);await p.mouse.down();await p.mouse.move(gb.x+40,(gb.y+tb.y)/2,{steps:6});await p.mouse.move(tb.x+120,tb.y+tb.height/2,{steps:8});await p.mouse.up();await p.waitForTimeout(400);
+check('row dragged into the category',await ev(()=>[CATS.items[0].n,document.querySelectorAll('#l_items .cgrp.cat .lnw').length,document.querySelectorAll('#l_items .lnw').length]),['Boende',1,n0]);
+await p.click('[data-cfold^="items|c"]');await p.waitForTimeout(400);check('category folds',await ev(()=>document.querySelector('#l_items .cgrp.cat').classList.contains('folded')),true);await p.click('[data-cfold^="items|c"]');await p.waitForTimeout(300);
+await p.click('[data-cdel^="items|"]');await p.click('[data-cdel^="items|"]');await p.waitForFunction(()=>!CATS.items.length,null,{timeout:4000}).catch(()=>{});
+check('category removed, rows kept',await ev(()=>[CATS.items.length,document.querySelectorAll('#l_items .lnw').length]),[0,n0])}
 // Touch: while typing, a tap elsewhere only closes the keyboard; the next tap acts. Buttons in the same form work at once.
 {const c3=await b.newContext({viewport:{width:384,height:760},hasTouch:true,isMobile:true,serviceWorkers:'block'});await c3.addInitScript(()=>{try{localStorage.setItem('kronkoll.welcome','1');localStorage.setItem('kronkoll.armTips','3')}catch(e){}});const q=await c3.newPage();q.on('pageerror',e=>errs.push(e.message));
 await q.goto('http://localhost:'+srv.address().port+'/');await q.waitForTimeout(2600);await q.evaluate(()=>{go('b');d_out.open=true});await q.waitForTimeout(300);const fe=()=>q.evaluate(()=>document.activeElement.id||document.activeElement.tagName);
@@ -105,5 +113,8 @@ await q.locator('#l_items .nm').nth(0).tap();await q.locator('#l_items .nm').nth
 await q.locator('#l_items .nm').nth(2).tap();await q.waitForTimeout(150);check('next tap focuses it',await fe(),'items_n2');
 await q.locator('#l_items .am').nth(2).tap();await q.waitForTimeout(150);check('field in the same row focuses at once',await fe(),'items_a2');await q.locator('#l_items .nm').nth(2).tap();await q.waitForTimeout(150);
 await q.locator('nav [data-go="h"]').tap();await q.waitForTimeout(150);check('tab tap while typing does nothing',await q.evaluate(()=>[tab,document.activeElement.tagName]),['b','BODY']);
+{const cdp=await c3.newCDPSession(q);await q.evaluate(()=>{d_out.open=true;document.activeElement.blur&&document.activeElement.blur()});await q.waitForTimeout(300);const r=await q.locator('#l_items .cgrp.loose .lnw').first().boundingBox();const y=r.y+20,x0=r.x+60;
+await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y}]});for(let i=1;i<=10;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+i*22,y}]});await q.waitForTimeout(16)}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+await q.waitForFunction(()=>doneSum(cur()).d===1,null,{timeout:5000}).catch(()=>{});check('swipe right moves an expense to Överfört',await q.evaluate(()=>[doneSum(cur()).d,document.querySelectorAll('#l_items .donegrp .lnw').length]),[1,1])}
 await q.locator('#s_amt').tap();await q.keyboard.type('250');const d0=await q.evaluate(()=>deps.length);await q.locator('#s_add').tap();await q.waitForTimeout(400);check('button in the same form works in one tap',await q.evaluate(()=>deps.length),d0+1);await c3.close()}
 check('no page errors',errs,[]);await b.close();srv.close();if(fails){console.log('FAILED:',fails);process.exit(1)}console.log('All checks passed')})().catch(e=>{console.error(e);process.exit(1)});

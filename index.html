@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d15"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}body{margin:0}</style>
-<meta name="kk-build" content="277add731270">
+<meta name="kk-build" content="8325e3f59f18">
 <title>Kronkoll</title>
 <script>document.documentElement.classList.add("boot")</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -582,6 +582,45 @@ nav{border-radius:18px}nav button{border-radius:13px}                /* 18 − 5
 .mvb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mvb.on{color:var(--good)}.mvb.on svg circle{fill:color-mix(in srgb,var(--good) 18%,transparent)}
 .ddm.isdone>span,.ddm.isdone>b{opacity:.6;text-decoration:line-through;text-decoration-thickness:1px}
 .rmeta .donb{margin-left:auto}
+
+/* "Ny rad" and "Ny kategori" side by side. */
+.addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.addrow .lnk{margin-top:0}
+.lnk[data-newcat]{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:6px 10px;border:1.5px dashed color-mix(in srgb,var(--soft) 45%,transparent);border-radius:var(--r);background:transparent;color:var(--soft);font-size:15px;font-weight:650;text-align:center;position:relative;overflow:hidden}
+.lnk[data-newcat]::before{content:"";flex:none;width:18px;height:18px;background:linear-gradient(currentColor,currentColor) 0 4px/18px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 9px/12px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 14px/15px 2px no-repeat;opacity:.9}
+@media (hover:hover){.lnk[data-newcat]:hover{text-decoration:none;color:var(--ink);border-style:solid}}
+/* Category groups inside a section. */
+.cgrp.cat,.cgrp.donegrp{margin-top:10px;border-radius:var(--r);border:1px solid var(--rule);background:color-mix(in srgb,var(--glass2) 60%,transparent);padding:4px 8px 8px;transition:border-color .15s,background .15s,box-shadow .15s}
+.chead{display:flex;align-items:center;gap:6px;min-height:44px}
+.cfold{flex:none;width:30px;height:30px;border:0;background:none;color:var(--soft);display:grid;place-items:center;padding:0;border-radius:var(--rs);position:relative}.cfold::after{content:"";position:absolute;inset:-7px}
+.cfold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.cgrp.folded .cfold svg{transform:rotate(-90deg)}
+.cname{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:650 16px/1.2 var(--ui);height:36px;padding:0}.cname:focus{outline:0;box-shadow:inset 0 -2px 0 var(--pen)}.cname::placeholder{color:var(--soft);font-weight:500}
+.donet{display:flex;align-items:center;color:var(--good)}
+.csum{flex:none;font-size:13.5px;font-weight:600;color:var(--soft);white-space:nowrap}
+.cbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1)}.cbody>div{min-height:0;overflow:hidden}
+.cgrp.folded .cbody{grid-template-rows:0fr}
+.cbody .lnw:first-child{margin-top:2px}
+.cempty{margin:6px 2px;font-size:14px;color:var(--soft)}
+.lnk.cadd{min-height:40px;margin-top:8px}
+.donegrp{background:color-mix(in srgb,var(--good) 7%,transparent)!important;border-color:color-mix(in srgb,var(--good) 30%,var(--rule))!important}
+.donegrp.ghost{display:none}
+/* Drag and drop. */
+.grip{flex:none;width:26px;height:28px;margin-left:-8px;border:0;background:none;color:var(--soft);display:grid;place-items:center;padding:0;touch-action:none;cursor:grab;position:relative}.grip::after{content:"";position:absolute;inset:-8px -6px}
+.grip svg{width:18px;height:18px;fill:currentColor}
+.lnw.dragging{opacity:.35}
+.dragghost{position:fixed;left:0;top:0;z-index:70;margin:0;pointer-events:none;box-shadow:0 18px 40px rgba(5,10,20,.35);transform-origin:center;cursor:grabbing;background:var(--paper)}
+body:has(.dragghost){user-select:none;-webkit-user-select:none}
+body:has(.dragghost) .donegrp.ghost{display:block;min-height:56px}
+body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:block;padding:14px 6px;color:var(--good);font-weight:650}
+.cgrp.loose{min-height:6px;border-radius:var(--r);transition:background .15s,box-shadow .15s}
+.cgrp.dropon{border-color:var(--pen)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pen) 22%,transparent);background:color-mix(in srgb,var(--pen) 8%,var(--glass2))!important}
+/* Swipe right: the row slides, green "Överfört" shows behind it. */
+#l_items .lnw,#l_vars .lnw{touch-action:pan-y}
+.lnw.swiping{position:relative;overflow:hidden;background:color-mix(in srgb,var(--good) 18%,var(--glass2))}
+.lnw.swiping::before{content:attr(data-swl);position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--good);opacity:.55;transition:opacity .15s}
+.lnw.swiping.swok::before{opacity:1}.lnw.swiping.swok{background:color-mix(in srgb,var(--good) 30%,var(--glass2))}
+.lnw.swiping>*{transform:translateX(var(--sx,0));transition:transform .2s}
+.swhint{margin:8px 2px 0;font-size:13.5px;color:var(--soft)}
 </style>
 <script src="app-shell.js"></script>
 </head>
@@ -629,13 +668,13 @@ nav{border-radius:18px}nav button{border-radius:13px}                /* 18 − 5
 <section id="b" class="hide">
 <div class="mnavw" id="b_per"></div>
 <div class="sheet tint t-inc">
-<details name="bud" id="d_inc"><summary><span class="head" data-i="incHead"></span><span class="sumv" id="sum_inc"></span></summary><div id="l_inc"></div><button class="lnk" data-add="inc" data-i="newLine"></button></details>
+<details name="bud" id="d_inc"><summary><span class="head" data-i="incHead"></span><span class="sumv" id="sum_inc"></span></summary><div id="l_inc"></div><div class="addrow"><button class="lnk" data-add="inc" data-i="newLine"></button><button class="lnk" data-newcat="inc" data-i="newCat"></button></div><p class="swhint hide" id="swh_inc"></p></details>
 </div>
 <div class="sheet tint t-out">
-<details name="bud" id="d_out"><summary><span><span class="head" data-i="outHead"></span><span class="sub2 dct" id="dc_items"></span></span><span class="sumv" id="sum_out"></span></summary><div id="l_items"></div><button class="lnk" data-add="items" data-i="newLine"></button></details>
+<details name="bud" id="d_out"><summary><span><span class="head" data-i="outHead"></span><span class="sub2 dct" id="dc_items"></span></span><span class="sumv" id="sum_out"></span></summary><div id="l_items"></div><div class="addrow"><button class="lnk" data-add="items" data-i="newLine"></button><button class="lnk" data-newcat="items" data-i="newCat"></button></div><p class="swhint hide" id="swh_items"></p></details>
 </div>
 <div class="sheet tint t-var">
-<details name="bud" id="d_var"><summary><span><span class="head" data-i="varHead"></span><span class="sub2 dct" id="dc_vars"></span></span><span class="sumv" id="sum_var"></span></summary><div id="l_vars"></div><button class="lnk" data-add="vars" data-i="newLine"></button></details>
+<details name="bud" id="d_var"><summary><span><span class="head" data-i="varHead"></span><span class="sub2 dct" id="dc_vars"></span></span><span class="sumv" id="sum_var"></span></summary><div id="l_vars"></div><div class="addrow"><button class="lnk" data-add="vars" data-i="newLine"></button><button class="lnk" data-newcat="vars" data-i="newCat"></button></div><p class="swhint hide" id="swh_vars"></p></details>
 </div>
 <div class="sheet"><div class="split"><div><span data-i="spentL"></span><b id="b_spent"></b></div><div><span data-i="lifeRow"></span><b id="b_life"></b></div></div><div class="srate"><div class="srow"><span id="b_rl"></span><b id="b_rate"></b></div><div class="sgoal" id="b_rgoal"></div><div class="sbar"><i id="b_rbar"></i></div><small id="b_rsub"></small></div>
 </div>
@@ -744,6 +783,8 @@ const SRC=[["https://www.riksbank.se/sv/press-och-publicerat/nyheter-och-pressme
 
 /* Accounts (see 23-accounts.js), declared here because Budget renders them during startup. */
 let ACC=[],accDirty=false,ACX=null,ACCD={};
+/* Categories per budget section (see 25-categories.js). */
+let CATS={inc:[],items:[],vars:[]},catsDirty=false;
 const ACOL=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--pen)","var(--good)","var(--warn)"];
 const accOf=k=>ACC.find(a=>a.k===k),accCol=k=>ACOL[Math.max(0,ACC.findIndex(a=>a.k===k))%ACOL.length];
 /* every UI string: [Swedish, English]; functions take values */
@@ -755,7 +796,7 @@ leftIn:[m=>`Kvar att leva på i ${m}`,m=>`Left to live on in ${m}`],perDay:[(d,n
 needs:["Räkningar","Bills"],fixedL:["Fasta","Fixed"],varL:["Rörliga","Variable"],saving:["Sparande","Saving"],life:["Kvar att leva på","Left to live on"],
 in:["Inkomster","Income"],out:["Fasta utgifter","Fixed expenses"],varOut:["Rörliga utgifter","Variable expenses"],rem:["Kvar att leva på","Left to live on"],totOut:["Summa utgifter","Total expenses"],sRate:["Sparkvot","Savings rate"],totSave:["Totalt sparat","Total saved"],yearT:[y=>`Hela ${y}`,y=>`All of ${y}`],total:["Totalt","Total"],savedIn:[m=>`Sparat i ${m}`,m=>`Saved in ${m}`],ofP:[(s,p)=>`${s} av ${p}`,(s,p)=>`${s} of ${p}`],
 topNow:["Viktigast just nu","Most important right now"],seeAll:["Öppna guiden →","Open the guide →"],exBadge:["Exempel","Example"],exNote:["Siffrorna är påhittade. Ändrar du en av dem blir exemplet din egen budget.","These figures are made up. If you change one, the example becomes your own budget."],exEmpty:["Börja med en tom budget","Start with an empty budget"],exGo:["Öppna budgeten →","Open the budget →"],addBuy:["＋ Lägg till ett köp","＋ Add a purchase"],
-incHead:["Inkomster","Income"],outHead:["Fasta utgifter","Fixed expenses"],restHead:["Sparande","Saving"],goalsHead:["Sparmål","Savings goals"],goalsNote:["Skapa och namnge dina mål här. Pengarna lägger du in under Budget.","Create and name your goals here. You add the money under Budget."],noGoals:["Du har inga sparmål ännu.","You have no savings goals yet."],toGoals:["Skapa ett under Sparande →","Create one under Savings →"],restSub:["Fördela resten","Split the rest"],varHead:["Rörliga utgifter","Variable expenses"],newLine:["Ny rad","New line"],newGoal:["Nytt mål","New goal"],goalPh:["Namn på målet, t.ex. Resa","Goal name, e.g. Trip"],linePh:["Skriv här","Write here"],del:["Ta bort","Remove"],
+incHead:["Inkomster","Income"],outHead:["Fasta utgifter","Fixed expenses"],restHead:["Sparande","Saving"],goalsHead:["Sparmål","Savings goals"],goalsNote:["Skapa och namnge dina mål här. Pengarna lägger du in under Budget.","Create and name your goals here. You add the money under Budget."],noGoals:["Du har inga sparmål ännu.","You have no savings goals yet."],toGoals:["Skapa ett under Sparande →","Create one under Savings →"],restSub:["Fördela resten","Split the rest"],varHead:["Rörliga utgifter","Variable expenses"],newCat:["Ny kategori","New category"],newLine:["Ny rad","New line"],newGoal:["Nytt mål","New goal"],goalPh:["Namn på målet, t.ex. Resa","Goal name, e.g. Trip"],linePh:["Skriv här","Write here"],del:["Ta bort","Remove"],
 restIntro:[v=>`Efter utgifterna har du ${v} kvar. Bestäm vad som ska sparas, resten är ditt att leva på.`,v=>`After expenses you have ${v} left. Decide what to save, the rest is yours to live on.`],lifeRow:["Kvar att leva på","Left to live on"],
 overAlloc:[v=>`Du har fördelat ${v} mer än du har kvar. Sänk en rad.`,v=>`You have split ${v} more than you have left. Lower one line.`],useRec:["Återställ till förslaget","Reset to the suggestion"],
 aBuf:["Buffert","Buffer"],aGoal:["Kortsiktiga mål","Short-term goals"],aLong:["Långsiktigt","Long-term"],potOther:["Övrigt","Other"],
@@ -847,7 +888,7 @@ const startKey=r=>{const[y,m]=r.date.split("-");return y+"_"+m};
 function due(r,y,m){const k=mk(y,m),[sy,sm]=r.date.split("-").map(Number);if(k<startKey(r)||(r.end&&k>=r.end))return false;const n=y*12+m-(sy*12+sm-1);return r.freq==="m"||(r.freq==="q"?n%3===0:n%12===0)}
 function amtOf(r,k){if((r.skip||[]).includes(k))return 0;if(r.over&&r.over[k]!=null)return r.over[k];let v=r.amts[0].a;r.amts.forEach(x=>{if(x.f<=k)v=x.a});return v}
 function rawMonth(y,m){const k=mk(y,m);if(PM[k])return PM[k];const ks=Object.keys(PM).filter(x=>x<k&&Array.isArray(PM[x].split)).sort(),s=ks.length?PM[ks[ks.length-1]].split:null;return{inc:[],items:[],vars:[],...(s?{split:s.map(l=>({...l}))}:{})}}
-function monthData(y,m){const k=mk(y,m),raw=rawMonth(y,m),v={};RW.forEach(t=>{v[t]=[...RULES.filter(r=>r.t===t&&due(r,y,m)).map(r=>({n:r.n,a:amtOf(r,k),rid:r.id,freq:r.freq,date:r.date,end:r.end,skip:(r.skip||[]).includes(k),acc:r.acc||"",done:(r.done||{})[k]||""})),...raw[t].map((x,i)=>({...x,ix:i}))]});v.y=y;v.m=m;return v}
+function monthData(y,m){const k=mk(y,m),raw=rawMonth(y,m),v={};RW.forEach(t=>{v[t]=[...RULES.filter(r=>r.t===t&&due(r,y,m)).map(r=>({n:r.n,a:amtOf(r,k),rid:r.id,freq:r.freq,date:r.date,end:r.end,skip:(r.skip||[]).includes(k),acc:r.acc||"",done:(r.done||{})[k]||"",cat:r.cat||""})),...raw[t].map((x,i)=>({...x,ix:i}))]});v.y=y;v.m=m;return v}
 const isoOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const defDate=()=>isNow()?isoOf(NOW):P.y+"-"+String(P.m+1).padStart(2,"0")+"-01";
 const newId=()=>"r"+Date.now()+Math.floor(Math.random()*1e3);
@@ -861,7 +902,7 @@ function cancelSave(key){const e=PEND.get(key);if(e){clearTimeout(e.t);PEND.dele
 function flushSaves(){PEND.forEach(e=>{clearTimeout(e.t);e.fn()});PEND.clear()}
 addEventListener("pagehide",flushSaves);addEventListener("beforeunload",flushSaves);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSaves()});
 const pmDoc=k=>{const w=PM[k];return{kind:"pm",inc:w.inc,items:w.items,vars:w.vars,...(Array.isArray(w.split)?{split:w.split}:{})}};
-const ruleDoc=r=>({kind:"rec",id:r.id,t:r.t,n:r.n,freq:r.freq,date:r.date,ds:!!r.ds,amts:r.amts,end:r.end||null,over:r.over||{},skip:r.skip||[],...(r.acc?{acc:r.acc}:{}),...(r.done&&Object.keys(r.done).length?{done:r.done}:{})});
+const ruleDoc=r=>({kind:"rec",id:r.id,t:r.t,n:r.n,freq:r.freq,date:r.date,ds:!!r.ds,amts:r.amts,end:r.end||null,over:r.over||{},skip:r.skip||[],...(r.acc?{acc:r.acc}:{}),...(r.done&&Object.keys(r.done).length?{done:r.done}:{}),...(r.cat?{cat:r.cat}:{})});
 const DIRTYR=new Set();
 function leaveExample(){if(!exampleMode)return;exampleMode=false;if(!col)return;histMute++;try{col.doc("started").set({kind:"started"}).catch(()=>{});RULES.forEach(r=>col.doc("rec_"+r.id).set(ruleDoc(r)).catch(()=>{}));Object.keys(PM).forEach(k=>col.doc("pm_"+k).set(pmDoc(k)).catch(()=>{}))}finally{histMute--}}
 function editMonth(fn,y=P.y,m=P.m){leaveExample();const k=mk(y,m);if(!PM[k])PM[k]=rawMonth(y,m);fn(PM[k]);if(!col)return;DIRTY.add(k);later("m"+k,()=>{DIRTY.delete(k);if(PM[k])col.doc("pm_"+k).set(pmDoc(k)).catch(()=>toast(t("tFail")))},150)}
@@ -957,7 +998,8 @@ function yearScroll(){const sc=$("y_sc"),th=sc.querySelector("th.cur"),first=sc.
 const fmtA=v=>{const a=Math.round((+v||0)*100)/100;return a?a.toLocaleString("sv-SE",a%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0}):""},parseA=v=>Math.round((+String(v).replace(/[\s\u00a0\u202f]/g,"").replace(",",".")||0)*100)/100;
 function rowHtml(rw,name,amt,i,extra,key){const k=key||`data-ix="${i}"`,ph=t("linePh");return `<div class="lnw"><div class="ln"><input class="nm" type="text" id="${rw}_n${i}" data-rw="${rw}" data-f="n" ${k} value="${esc(name)}" maxlength="40" placeholder="${ph}" aria-label="${ph}"><span class="amw"><input class="am" type="text" inputmode="decimal" id="${rw}_a${i}" data-rw="${rw}" data-f="a" ${k} value="${fmtA(amt)}" placeholder="0" aria-label="kr"><span>kr</span></span><button class="x" data-delrw="${rw}" ${k} aria-label="${t("del")}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>${extra||""}<div class="subslot"></div></div>`}
 function buildSheet(){const md=cur();
-  RW.forEach(rw=>{$("l_"+rw).innerHTML=md[rw].map((r,i)=>{const key=r.rid?`data-rid="${r.rid}"`:`data-ix="${r.ix}"`;const h=rowHtml(rw,r.n,r.a,i,`<div class="rmeta"><button class="freq ${r.skip?"skip":r.rid?"on":""}" ${r.skip?`data-rdel="${r.rid}"`:`data-rs="${rw}"`} ${key}>${esc(chip(r))}</button>${accChip(rw,r,key)}${doneChip(rw,r,key)}</div>`,key);return r.done&&rw!=="inc"&&!r.skip?h.replace('<div class="lnw">','<div class="lnw isdone">'):h}).join("");md[rw].forEach((r,i)=>{if(r.skip)$(rw+"_a"+i).readOnly=true})});document.querySelectorAll("#b .lnw").forEach(subHintFor)}
+  RW.forEach(rw=>{const one=(r,i)=>{const key=r.rid?`data-rid="${r.rid}"`:`data-ix="${r.ix}"`;const h=rowHtml(rw,r.n,r.a,i,`<div class="rmeta"><button class="grip" data-grip="${rw}" ${key} aria-label="${tx("Dra för att flytta","Drag to move")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6.5" r="1.4"/><circle cx="15" cy="6.5" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="17.5" r="1.4"/><circle cx="15" cy="17.5" r="1.4"/></svg></button><button class="freq ${r.skip?"skip":r.rid?"on":""}" ${r.skip?`data-rdel="${r.rid}"`:`data-rs="${rw}"`} ${key}>${esc(chip(r))}</button>${accChip(rw,r,key)}</div>`,key);return r.done&&rw!=="inc"&&!r.skip?h.replace('<div class="lnw">','<div class="lnw isdone">'):h};
+    $("l_"+rw).innerHTML=groupRows(rw,md[rw],one);md[rw].forEach((r,i)=>{if(r.skip)$(rw+"_a"+i).readOnly=true})});document.querySelectorAll("#b .lnw").forEach(subHintFor)}
 /* Goals can be folded to show just the name. Which ones are folded is remembered on this device. */
 let GF=new Set();try{GF=new Set(JSON.parse(localStorage.getItem("kronkoll.gfold")||"[]"))}catch(e){}
 function toggleGoal(k){GF.has(k)?GF.delete(k):GF.add(k);try{localStorage.setItem("kronkoll.gfold",JSON.stringify([...GF]))}catch(e){}
@@ -972,7 +1014,7 @@ function renderBudgetDeps(){const[a,b]=range(),list=deps.filter(d=>d.at>=a&&d.at
   $("b_deps_n").textContent=list.length?(net<0?"−":"＋")+" "+kr(Math.abs(net)):"";
   $("b_deps_l").innerHTML=list.map(depRow).join("")||`<p class="note">${tx("Inget sparat eller uttaget den här månaden än.","Nothing saved or withdrawn this month yet.")}</p>`}
 function renderBudget(){
-  renderBudgetDeps();renderAccounts();renderDoneCounts();
+  renderBudgetDeps();renderAccounts();renderDoneCounts();swipeHints();
   const p=planCalc(cur()),ae=document.activeElement;
   $("b_per").innerHTML=mnavHtml();$("sum_inc").textContent=kr(p.inc);$("sum_out").textContent=kr(p.fixed);$("sum_var").textContent=kr(p.vars);
   const sp=spendOf(P.y,P.m);$("b_spent").textContent=krr(p.needs+sp.used);{const r=p.inc>0?p.save/p.inc*100:null;$("b_rl").textContent=tx("Sparkvot","Savings rate");$("b_rate").textContent=r==null?"–":r.toLocaleString(loc(),{maximumFractionDigits:r<10&&r>-10?1:0})+" %";$("b_rate").className=r!=null&&r<0?"er":"";const goal=Math.min(100,Math.max(1,S.rateGoal||30)),hit=r!=null&&r>=goal;$("b_rbar").style.width=Math.max(0,Math.min(100,(r||0)/goal*100))+"%";$("b_rbar").parentElement.classList.toggle("hit",hit);$("b_rgoal").textContent=tx(`Mål ${goal} %`,`Goal ${goal}%`);$("b_rsub").textContent=p.inc>0?(hit?tx(`Målet är nått. ${kr(p.save)} sparat av ${kr(p.inc)} i inkomster.`,`Goal reached. ${kr(p.save)} saved of ${kr(p.inc)} income.`):tx(`${kr(p.save)} sparat · ${krr(p.inc*goal/100-p.save)} kvar till målet`,`${kr(p.save)} saved · ${krr(p.inc*goal/100-p.save)} left to the goal`)):tx("Lägg in inkomster för att se sparkvoten","Add income to see the savings rate")}$("b_life").textContent=krr(sp.left);$("b_life").className=sp.left<0?"er":"";
@@ -1087,6 +1129,7 @@ const THEMES=[["midnatt","Midnattssol","Midnight Sun","Lila kväll med varma ton
 const TCOL={"midnatt":["#6a3fc0","#e0566f","#f59a3c"],"skog":["#1f6b47","#6ea832","#c79a2e"],"hav":["#49b4d8","#62d6c0","#9dc3f0"],"norrsken":["#7a3ff0","#12d8a0","#2f9cf0"],"korsbar":["#f28bb0","#f6b4a0","#c79ae8"]};
 /* Add a new entry at the top whenever the app changes. "to" says where Take me there should go. */
 const CHANGELOG=[
+{v:"4.4",d:"30 nov 2026",i:[["b","#l_items",["Kategorier","Categories"],["Tryck på Ny kategori under Inkomster, Fasta eller Rörliga och ge den ett namn. Dra en rad i greppet ⠿ för att flytta den dit. Kategorier kan fällas ihop och visar antal och summa.","Tap New category under Income, Fixed or Variable and name it. Drag a row by its ⠿ grip to move it there. Categories fold and show count and total."]],["b","#l_items",["Svep för Överfört","Swipe for Transferred"],["Svep en fast eller rörlig utgift åt höger när pengarna är flyttade. Den hamnar i Överfört längst ner. Svep igen för att flytta tillbaka. På dator drar du den till Överfört.","Swipe a fixed or variable expense to the right once the money is moved. It goes to Transferred at the bottom. Swipe again to move it back. On a computer, drag it to Transferred."]]]},
 {v:"4.3",d:"27 nov 2026",i:[["b","#l_items",["Överfört","Transferred"],["Under varje fast och rörlig utgift kan du bocka av Överfört när pengarna är flyttade. Rubriken visar hur många som är klara, och Översikt visar vad som är kvar att föra över. Varje ny månad börjar oavbockad.","Under each fixed and variable expense you can tick Transferred once the money is moved. The header shows how many are done, and Overview shows what is left to transfer. Each new month starts unticked."]],["b","#acc_btn",["Bocka av flyttar","Tick off moves"],["Flyttarna på lönedagen under Konton kan också bockas av.","The payday moves under Accounts can be ticked off too."]]]},
 {v:"4.2",d:"21 nov 2026",i:[["b","#b_spent",["Avrundade summor","Rounded totals"],["Spenderat och Kvar att leva på visas i hela kronor, även när raderna har ören.","Spent and Left to live on show whole kronor, even when rows have öre."]],["b","#l_items",["Längre namn får plats","Longer names fit"],["Beloppsfältet är bara så brett som beloppet, så namn som Liseberg julmarknad syns hela.","The amount field is only as wide as the amount, so names like Liseberg julmarknad show in full."]],["b","#l_items",["Konton","Accounts"],["Under en inkomst eller utgift väljer du vilket konto pengarna kommer in på eller dras från. Knappen Konton i titelraden visar vad som ska finnas på varje konto och vad du ska flytta på lönedagen.","Under an income or expense you choose which account the money comes into or leaves from. The Accounts button in the title bar shows what needs to be on each account and what to move on payday."]],["b","#l_items",["Belopp med ören","Amounts with öre"],["Du kan skriva belopp med två decimaler, till exempel 249,50.","You can enter amounts with two decimals, for example 249.50."]]]},
 {v:"4.1",d:"21 nov 2026",i:[["b","#l_items",["Hoppa mellan fält på samma rad","Move between fields in the same row"],["När du skriver ett namn kan du trycka direkt på beloppet på samma rad utan att tangentbordet först fälls ner.","While typing a name you can tap the amount in the same row straight away, without the keyboard closing first."]]]},
@@ -1456,7 +1499,7 @@ document.addEventListener("click",e=>{
   const mv=e.target.closest("[data-mv]");if(mv){const d=new Date(P.y,P.m+ +mv.dataset.mv,1);P={y:d.getFullYear(),m:d.getMonth()};refreshMonth();return}
   if(e.target.closest("[data-now]")){P={y:NOW.getFullYear(),m:NOW.getMonth()};refreshMonth();return}
   const ad=e.target.closest("[data-add]");
-  if(ad){const rw=ad.dataset.add;editMonth(md=>md[rw].push({n:"",a:0}));buildSheet();render();const f=document.querySelector(`[data-rw="${rw}"][data-f="n"][data-ix="${rawMonth(P.y,P.m)[rw].length-1}"]`);if(f)f.focus();return}
+  if(ad){const rw=ad.dataset.add,c=ad.dataset.incat;editMonth(md=>md[rw].push(c?{n:"",a:0,cat:c}:{n:"",a:0}));if(c){CF.delete(rw+"|"+c);saveCF()}buildSheet();render();const f=document.querySelector(`[data-rw="${rw}"][data-f="n"][data-ix="${rawMonth(P.y,P.m)[rw].length-1}"]`);if(f)f.focus();return}
   const rs=e.target.closest("[data-rs]");if(rs){openRS(rs.dataset.rs,rs.dataset.rid,rs.dataset.ix);return}
   const rf=e.target.closest("[data-rf]");if(rf){RS.f=rf.dataset.rf;paintRS();return}
   const sc=e.target.closest("[data-sc]");if(sc){RS.sc=sc.dataset.sc;paintRS();return}
@@ -1565,14 +1608,15 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
     const keep={};DIRTY.forEach(k=>{if(PM[k])keep[k]=PM[k]});const keepR=RULES.filter(r=>DIRTYR.has(r.id)),real=snap.docs.some(d=>/^(pm|rec|dep|exp|hold|sub|loan)_|^started$/.test(d.id)),ex=exampleMode&&!real;if(!ex){exampleMode=false;PM={};RULES=[]}deps=[];HOLD=[];SL=[];LO=[];allIds=snap.docs.map(d=>d.id);const old=S.lang;let sawGoals=false;const MIG=[];
     snap.docs.forEach(d=>{const v=d.data()||{};
       if(d.id==="plan"){["saved","buf","lifePct","adults","taxT","taxPay","taxPct","payH","payR","taxCol","zoom","iskV","iskIn","iskP","rateGoal"].forEach(k=>{if(typeof v[k]==="number")S[k]=v[k]});["taxKom","taxFors"].forEach(k=>{if(typeof v[k]==="string")S[k]=v[k]});if(v.bg2==="mist"||v.bg2==="lines"){S.bg=v.bg2;S.bgPick=true}["taxKy","hc"].forEach(k=>{if(typeof v[k]==="boolean")S[k]=v[k]});applyRead();if(v.taxMode==="t"||v.taxMode==="p")S.taxMode=v.taxMode;if(typeof v.theme==="string")S.theme=v.theme;if(typeof v.toasts==="boolean")S.toasts=v.toasts;if(typeof v.sound==="boolean")S.sound=v.sound;if(typeof v.click==="boolean")S.click=v.click;if(typeof v.motion==="boolean"){S.motion=v.motion;FX.setMotion()}if(typeof v.recV==="number")S.recV=v.recV;if(v.lang==="sv"||v.lang==="en")S.lang=v.lang}
-      else if(v.kind==="pm"){const rows=a=>Array.isArray(a)?a.filter(i=>i&&typeof i.a==="number").map(i=>({n:String(i.n||""),a:i.a,...(i.d?{d:String(i.d)}:{}),...(i.acc?{acc:String(i.acc)}:{}),...(i.done?{done:String(i.done)}:{})})):[];let its=rows(v.items),vr=rows(v.vars);if(!Array.isArray(v.vars)){vr=its.filter(i=>VARS.test(i.n));its=its.filter(i=>!VARS.test(i.n))}const inc=Array.isArray(v.inc)?rows(v.inc):[["Jobb",+v.job||0],["CSN",+v.csn||0]].filter((r,i)=>r[1]>0||i===0).map(([n,a])=>({n,a}));PM[d.id.slice(3)]={inc,items:its,vars:vr,...(Array.isArray(v.split)?{split:v.split.filter(l=>l&&typeof l.a==="number").map(l=>({k:String(l.k||""),n:String(l.n||""),a:l.a}))}:{})}}
+      else if(v.kind==="pm"){const rows=a=>Array.isArray(a)?a.filter(i=>i&&typeof i.a==="number").map(i=>({n:String(i.n||""),a:i.a,...(i.d?{d:String(i.d)}:{}),...(i.acc?{acc:String(i.acc)}:{}),...(i.done?{done:String(i.done)}:{}),...(i.cat?{cat:String(i.cat)}:{})})):[];let its=rows(v.items),vr=rows(v.vars);if(!Array.isArray(v.vars)){vr=its.filter(i=>VARS.test(i.n));its=its.filter(i=>!VARS.test(i.n))}const inc=Array.isArray(v.inc)?rows(v.inc):[["Jobb",+v.job||0],["CSN",+v.csn||0]].filter((r,i)=>r[1]>0||i===0).map(([n,a])=>({n,a}));PM[d.id.slice(3)]={inc,items:its,vars:vr,...(Array.isArray(v.split)?{split:v.split.filter(l=>l&&typeof l.a==="number").map(l=>({k:String(l.k||""),n:String(l.n||""),a:l.a}))}:{})}}
       else if(v.kind==="hold"&&typeof v.qty==="number")HOLD.push({id:String(v.id),ref:String(v.ref||""),name:String(v.name||""),qty:v.qty,cost:+v.cost||0,...(typeof v.manual==="number"?{manual:v.manual}:{})});
+      else if(v.kind==="cats"){if(!catsDirty)RW.forEach(t=>{CATS[t]=Array.isArray(v[t])?v[t].map(c=>({k:String(c.k),n:String(c.n||"")})):[]})}
       else if(v.kind==="accounts"){if(!accDirty){if(Array.isArray(v.list))ACC=v.list.map(a=>({k:String(a.k),n:String(a.n||"")}));ACCD=v.done&&typeof v.done==="object"?{...v.done}:{}}}
       else if(v.kind==="goals"){sawGoals=true;if(!goalsDirty&&Array.isArray(v.list))G=v.list.map(g=>({k:String(g.k),n:String(g.n||""),s:+g.s||0,t:+g.t||0}))}
       else if(v.kind==="loan"&&typeof v.bal==="number")LO.push({id:String(v.id),n:String(v.n||""),ty:String(v.ty||"annat"),bal:v.bal,r:+v.r||0,pay:+v.pay||0});
       else if(v.kind==="sub"&&typeof v.a==="number")SL.push({id:String(v.id),n:String(v.n||""),a:v.a,f:v.f==="q"||v.f==="y"?v.f:"m",d:String(v.d||""),off:!!v.off});
       else if(v.kind==="rec"&&v.sub){MIG.push(v)}
-      else if(v.kind==="rec"&&Array.isArray(v.amts)&&v.amts.length&&!ex)RULES.push({id:String(v.id),t:v.t,n:String(v.n||""),freq:v.freq,date:String(v.date),ds:!!v.ds,amts:v.amts.map(x=>({f:String(x.f),a:+x.a||0})),end:v.end||null,over:v.over&&typeof v.over==="object"?{...v.over}:{},skip:Array.isArray(v.skip)?[...v.skip]:[],...(v.acc?{acc:String(v.acc)}:{}),...(v.done&&typeof v.done==="object"?{done:{...v.done}}:{})});
+      else if(v.kind==="rec"&&Array.isArray(v.amts)&&v.amts.length&&!ex)RULES.push({id:String(v.id),t:v.t,n:String(v.n||""),freq:v.freq,date:String(v.date),ds:!!v.ds,amts:v.amts.map(x=>({f:String(x.f),a:+x.a||0})),end:v.end||null,over:v.over&&typeof v.over==="object"?{...v.over}:{},skip:Array.isArray(v.skip)?[...v.skip]:[],...(v.acc?{acc:String(v.acc)}:{}),...(v.done&&typeof v.done==="object"?{done:{...v.done}}:{}),...(v.cat?{cat:String(v.cat)}:{})});
       else if(typeof v.amount==="number")deps.push({id:d.id,amount:v.amount,note:v.note||"",at:v.at||0,pot:v.pot||"",potN:v.potN||""})});
     Object.assign(PM,keep);
     /* Subscriptions that were first saved as budget lines move out of the budget, once. */
@@ -1644,7 +1688,7 @@ setTimeout(checkUpdate,4000);setInterval(checkUpdate,15*6e4);document.addEventLi
 /* Delete in two taps: the first tap turns the grey cross red, the second deletes. It turns grey again after 5 seconds or a tap anywhere else.
    The red state belongs to the row, not the button, so it survives the rows being redrawn between the taps (after a save, for example). */
 let armT=0,armK=null;
-const xKey=x=>["delrw","rid","ix","gdel","del"].map(k=>x.dataset[k]||"").join("|")+"|"+(((x.closest(".lnw,.row")||x).querySelector(".nm")||{}).value||"");
+const xKey=x=>["delrw","rid","ix","gdel","del","cdel","accdel"].map(k=>x.dataset[k]||"").join("|")+"|"+(((x.closest(".lnw,.row")||x).querySelector(".nm")||{}).value||"");
 function paintArm(){document.querySelectorAll(".x.arm").forEach(x=>{if(xKey(x)!==armK){x.classList.remove("arm");x.setAttribute("aria-label",t("del"))}});
   if(armK)document.querySelectorAll(".x:not(.arm)").forEach(x=>{if(xKey(x)===armK){x.classList.add("arm");x.setAttribute("aria-label",tx("Tryck igen för att ta bort","Tap again to delete"))}})}
 function disarm(){clearTimeout(armT);armK=null;paintArm()}
@@ -1756,6 +1800,89 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.rid){const r=RULES.find(x=>x.id===b.dataset.rid);if(!r)return;r.done={...(r.done||{})};if(r.done[k])delete r.done[k];else r.done[k]=now;saveRule(r)}
   else{const ix=+b.dataset.ix;editMonth(md=>{const x=md[rw][ix];if(!x)return;if(x.done)delete x.done;else x.done=now})}
   buildSheet();render()});
+/* Categories in Budget, drag and drop between them, and swipe right for "Överfört".
+   - Each section (income, fixed, variable) has its own categories, stored in one "cats" doc. A row keeps its category in `cat`.
+   - Rows are dragged by the grip at the start of their second line, onto a category, the uncategorised list or Överfört.
+   - Swiping a fixed or variable expense to the right marks it transferred for this month; it then sits in the folded
+     "Överfört" group at the bottom. Swiping it right again (or dragging it out) brings it back. */
+const CF=new Set(),DOPEN=new Set();try{JSON.parse(localStorage.getItem("kronkoll.cfold")||"[]").forEach(k=>CF.add(k))}catch(e){}
+const saveCF=()=>{try{localStorage.setItem("kronkoll.cfold",JSON.stringify([...CF]))}catch(e){}};
+const catOf=(rw,k)=>CATS[rw].find(c=>c.k===k);
+function saveCats(){leaveExample();if(!col)return;catsDirty=true;later("cats",()=>{catsDirty=false;col.doc("cats").set({kind:"cats",...CATS}).catch(()=>toast(t("tFail")))},150)}
+const chev='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+/* Build one section's list: uncategorised rows, then each category, then Överfört (fixed and variable only). */
+function groupRows(rw,rows,one){const sum=l=>l.reduce((s,x)=>s+(x.r.skip?0:x.r.a||0),0),all=rows.map((r,i)=>({r,i})),isDone=x=>rw!=="inc"&&x.r.done&&!x.r.skip;
+  const live=all.filter(x=>!isDone(x)),done=all.filter(isDone),inCat=k=>live.filter(x=>x.r.cat===k),loose=live.filter(x=>!x.r.cat||!catOf(rw,x.r.cat));
+  const info=l=>l.length?`${l.length} · ${kr(sum(l))}`:"";
+  let h=`<div class="cgrp loose" data-drop="${rw}|">${loose.map(x=>one(x.r,x.i)).join("")}</div>`;
+  CATS[rw].forEach(c=>{const l=inCat(c.k),f=CF.has(rw+"|"+c.k);
+    h+=`<div class="cgrp cat${f?" folded":""}" data-drop="${rw}|${esc(c.k)}"><div class="chead"><button class="cfold" data-cfold="${rw}|${esc(c.k)}" aria-expanded="${!f}" aria-label="${f?tx("Visa kategorin","Show category"):tx("Fäll ihop kategorin","Fold category")}">${chev}</button><input class="cname" data-cname="${rw}|${esc(c.k)}" value="${esc(c.n)}" maxlength="30" placeholder="${tx("Kategorinamn","Category name")}" aria-label="${tx("Kategorinamn","Category name")}"><span class="csum">${info(l)}</span><button class="x" data-cdel="${rw}|${esc(c.k)}" aria-label="${tx("Ta bort kategorin","Remove category")}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div><div class="cbody"${f?" inert":""}><div>${l.map(x=>one(x.r,x.i)).join("")||`<p class="cempty">${tx("Dra hit rader med greppet ⠿, eller lägg till en ny.","Drag rows here with the ⠿ grip, or add a new one.")}</p>`}<button class="lnk cadd" data-add="${rw}" data-incat="${esc(c.k)}">${t("newLine")}</button></div></div></div>`});
+  if(rw!=="inc"&&done.length){const o=DOPEN.has(rw);
+    h+=`<div class="cgrp donegrp${o?"":" folded"}" data-drop="${rw}|__done"><div class="chead"><button class="cfold" data-cfold="${rw}|__done" aria-expanded="${o}">${chev}</button><b class="cname donet">✓ ${tx("Överfört","Transferred")}</b><span class="csum">${info(done)}</span></div><div class="cbody"${o?"":" inert"}><div>${done.map(x=>one(x.r,x.i)).join("")}<p class="cempty">${tx("Svep åt höger för att flytta tillbaka.","Swipe right to move back.")}</p></div></div></div>`}
+  else if(rw!=="inc")h+=`<div class="cgrp donegrp ghost" data-drop="${rw}|__done"></div>`;
+  return h}
+
+/* What a grip or row refers to, and how to change its category or its Överfört tick. */
+function rowRefOf(el,rw){const rid=el.dataset.rid,ix=el.dataset.ix,k=mk(P.y,P.m);
+  if(rid){const r=RULES.find(x=>x.id===rid);return{rw,setCat:c=>{if(!r)return;if(c)r.cat=c;else delete r.cat;saveRule(r)},setDone:on=>{if(!r)return;r.done={...(r.done||{})};if(on)r.done[k]=todayISO();else delete r.done[k];saveRule(r)}}}
+  return{rw,setCat:c=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(c)x.cat=c;else delete x.cat}),setDone:on=>editMonth(md=>{const x=md[rw][+ix];if(!x)return;if(on)x.done=todayISO();else delete x.done})}}
+
+/* New category, rename, remove, fold. */
+document.addEventListener("click",e=>{if(!e.target.closest)return;
+  const nc=e.target.closest("[data-newcat]");if(nc){const rw=nc.dataset.newcat,c={k:"c"+Date.now().toString(36),n:""};CATS[rw].push(c);saveCats();buildSheet();render();
+    const f=document.querySelector(`[data-cname="${rw}|${c.k}"]`);if(f)f.focus();return}
+  const cf=e.target.closest("[data-cfold]");if(cf){const[rw,k]=cf.dataset.cfold.split("|");
+    if(k==="__done"){DOPEN.has(rw)?DOPEN.delete(rw):DOPEN.add(rw)}else{const id=rw+"|"+k;CF.has(id)?CF.delete(id):CF.add(id);saveCF()}
+    const g=cf.closest(".cgrp"),f=g.classList.toggle("folded");cf.setAttribute("aria-expanded",String(!f));g.querySelector(".cbody").inert=f;return}
+  const cd=e.target.closest("[data-cdel]");if(cd){const[rw,k]=cd.dataset.cdel.split("|");
+    animOut(cd.closest(".cgrp"),()=>{CATS[rw]=CATS[rw].filter(c=>c.k!==k);saveCats();
+      RULES.forEach(r=>{if(r.t===rw&&r.cat===k){delete r.cat;saveRule(r)}});
+      Object.keys(PM).forEach(m_=>{if((PM[m_][rw]||[]).some(x=>x.cat===k)){const[y,m]=m_.split("_").map(Number);editMonth(md=>(md[rw]||[]).forEach(x=>{if(x.cat===k)delete x.cat}),y,m-1)}});
+      buildSheet();render();toast(tx("Kategorin borttagen. Raderna finns kvar.","Category removed. The rows are kept."),"del")});return}});
+document.addEventListener("change",e=>{const n=e.target.closest&&e.target.closest("[data-cname]");if(!n||n.tagName!=="INPUT")return;const[rw,k]=n.dataset.cname.split("|"),c=catOf(rw,k);if(!c)return;c.n=n.value.trim();saveCats()});
+
+/* Drag by the grip: a floating copy follows the finger or mouse, the group under it lights up, and dropping moves the row. */
+let DR=null;
+document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest("[data-grip]");if(!g||e.button>0)return;e.preventDefault();
+  const row=g.closest(".lnw"),r=row.getBoundingClientRect(),ghost=row.cloneNode(true);ghost.className="lnw dragghost";ghost.style.width=r.width+"px";ghost.querySelectorAll("input,button").forEach(x=>x.tabIndex=-1);
+  document.body.appendChild(ghost);DR={g,row,ghost,rw:g.dataset.grip,dy:e.clientY-r.top,x:r.left,over:null,id:e.pointerId};row.classList.add("dragging");moveDR(e);
+  try{g.setPointerCapture(e.pointerId)}catch(_){}tick&&tick()});
+function moveDR(e){if(!DR)return;const z=parseFloat(getComputedStyle(document.body).zoom)||1;DR.ghost.style.transform=`translate(${DR.x/z}px,${(e.clientY-DR.dy)/z}px)`;
+  DR.ghost.hidden=true;const el=document.elementFromPoint(e.clientX,e.clientY);DR.ghost.hidden=false;
+  const tgt=el&&el.closest(`[data-drop^="${DR.rw}|"]`);if(DR.over!==tgt){if(DR.over)DR.over.classList.remove("dropon");DR.over=tgt;if(tgt)tgt.classList.add("dropon")}
+  const H=innerHeight;if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>H-110)scrollBy(0,12)}
+document.addEventListener("pointermove",e=>{if(DR&&e.pointerId===DR.id){e.preventDefault();moveDR(e)}},{passive:false});
+function endDR(e,cancel){if(!DR)return;const d=DR;DR=null;d.ghost.remove();d.row.classList.remove("dragging");if(d.over)d.over.classList.remove("dropon");
+  if(cancel||!d.over)return;const k=d.over.dataset.drop.split("|")[1],ref=rowRefOf(d.g,d.rw),wasDone=d.row.classList.contains("isdone");
+  if(k==="__done"){if(!wasDone){ref.setDone(true);flashDone()}}
+  else{if(wasDone)ref.setDone(false);ref.setCat(k)}
+  if(k&&k!=="__done"){CF.delete(d.rw+"|"+k);saveCF()}buildSheet();render()}
+document.addEventListener("pointerup",e=>{if(DR&&e.pointerId===DR.id)endDR(e,false)});
+document.addEventListener("pointercancel",e=>{if(DR&&e.pointerId===DR.id)endDR(e,true)});
+
+/* Swipe right on a fixed or variable expense: green "Överfört" shows behind it; past a third of the width it is moved. */
+let SW=null;
+document.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"||DR)return;const row=e.target.closest&&e.target.closest("#l_items .lnw,#l_vars .lnw");if(!row||e.target.closest("[data-grip],.x"))return;
+  const key=row.querySelector("[data-grip]");if(!key||row.querySelector(".freq.skip"))return;SW={row,key,x0:e.clientX,y0:e.clientY,dx:0,on:false,id:e.pointerId,w:row.offsetWidth}},true);
+document.addEventListener("pointermove",e=>{if(!SW||e.pointerId!==SW.id)return;const dx=e.clientX-SW.x0,dy=e.clientY-SW.y0;
+  if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){SW=null;return}if(dx>12&&dx>Math.abs(dy)*1.3){SW.on=true;SW.row.classList.add("swiping");SW.row.dataset.swl=SW.row.classList.contains("isdone")?tx("↩ Tillbaka","↩ Back"):tx("✓ Överfört","✓ Transferred");if(document.activeElement&&SW.row.contains(document.activeElement))document.activeElement.blur()}else return}
+  SW.dx=Math.max(0,dx);SW.row.style.setProperty("--sx",SW.dx+"px");SW.row.classList.toggle("swok",SW.dx>SW.w*.33)},{passive:true});
+function endSW(cancel){if(!SW)return;const s=SW;SW=null;if(!s.on)return;const ok=!cancel&&s.dx>s.w*.33;s.row.classList.remove("swok");
+  if(!ok){s.row.style.setProperty("--sx","0px");setTimeout(()=>s.row.classList.remove("swiping"),220);return}
+  s.row.style.setProperty("--sx",(s.w+20)+"px");const back=s.row.classList.contains("isdone"),ref=rowRefOf(s.key,s.key.dataset.grip);
+  const go_=()=>{ref.setDone(!back);if(!back)flashDone();buildSheet();render()};
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||!s.row.animate)return go_();
+  setTimeout(()=>{const h=s.row.offsetHeight;s.row.animate([{height:h+"px",marginTop:"7px",opacity:1},{height:"0px",marginTop:"0px",opacity:0,paddingTop:"0px",paddingBottom:"0px",borderTopWidth:"0px",borderBottomWidth:"0px"}],{duration:200,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"}).onfinish=go_},170)}
+document.addEventListener("pointerup",e=>{if(SW&&e.pointerId===SW.id)endSW(false)});
+document.addEventListener("pointercancel",e=>{if(SW&&e.pointerId===SW.id)endSW(true)});
+/* If a swipe happened, the click that follows should not press anything in the row. */
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".lnw.swiping")){e.preventDefault();e.stopImmediatePropagation()}},true);
+function flashDone(){try{localStorage.setItem("kronkoll.swiped","1")}catch(e){}}
+
+/* A short hint under fixed and variable expenses until the first swipe. */
+function swipeHints(){let seen=false;try{seen=!!localStorage.getItem("kronkoll.swiped")}catch(e){}
+  ["items","vars"].forEach(rw=>{const h=$("swh_"+rw);if(!h)return;h.textContent=tx("Tips: svep en utgift åt höger när du har fört över pengarna.","Tip: swipe an expense to the right once the money is moved.");h.classList.toggle("hide",seen||!(cur()[rw]||[]).length)})}
 </script>
 
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>

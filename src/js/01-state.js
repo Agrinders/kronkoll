@@ -20,5 +20,7 @@ const SRC=[["https://www.riksbank.se/sv/press-och-publicerat/nyheter-och-pressme
 
 /* Accounts (see 23-accounts.js), declared here because Budget renders them during startup. */
 let ACC=[],accDirty=false,ACX=null,ACCD={};
+/* Categories per budget section (see 25-categories.js). */
+let CATS={inc:[],items:[],vars:[]},catsDirty=false;
 const ACOL=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--pen)","var(--good)","var(--warn)"];
 const accOf=k=>ACC.find(a=>a.k===k),accCol=k=>ACOL[Math.max(0,ACC.findIndex(a=>a.k===k))%ACOL.length];
