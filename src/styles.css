@@ -568,7 +568,9 @@ nav{border-radius:18px}nav button{border-radius:13px}                /* 18 − 5
 .ddm{align-items:center}.ddm>span{flex:1;min-width:0}.mvb{flex:none;width:30px;height:30px;margin:-4px 2px -4px -6px;border:0;background:none;color:var(--soft);display:grid;place-items:center;padding:0;position:relative}.mvb::after{content:"";position:absolute;inset:-6px}
 .mvb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mvb.on{color:var(--good)}.mvb.on svg circle{fill:color-mix(in srgb,var(--good) 18%,transparent)}
 .ddm.isdone>span,.ddm.isdone>b{opacity:.6;text-decoration:line-through;text-decoration-thickness:1px}
-.rmeta .donb{margin-left:auto}
+.rmeta .donb{min-height:28px;padding:2px 10px 2px 6px;border:1px dashed var(--rule);border-radius:var(--rs)}
+.rmeta .donb svg{width:16px;height:16px}
+.rmeta .donb.on{border-style:solid;border-color:color-mix(in srgb,var(--good) 45%,var(--rule))}
 
 /* "Ny rad" and "Ny kategori" side by side. */
 .addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.addrow .lnk{margin-top:0}
