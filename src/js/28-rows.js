@@ -7,5 +7,5 @@ function openRow(w){const k=w?rowKeyOf(w):"";if(k===OPENROW)return;OPENROW=k;pai
 /* Only typing fields open a row on focus; a button getting focus must not move things under the pointer mid-click. */
 document.addEventListener("focusin",e=>{if(e.target.tagName!=="INPUT")return;const w=e.target.closest&&e.target.closest("#b .lnw");if(w&&!w.classList.contains("dragghost"))openRow(w)});
 /* A button that redraws the rows (Överfört, Köp) leaves its old element detached: that is not a tap outside. */
-document.addEventListener("click",e=>{if(!e.target.closest||DR||!e.target.isConnected)return;const w=e.target.closest("#b .lnw");if(w){if(!e.target.closest(".x"))openRow(w);return}
+document.addEventListener("click",e=>{if(!e.target.closest||DR||!e.target.isConnected)return;const w=e.target.closest("#b .lnw");if(w){if(e.target.closest("[data-rfold]")){const a=document.activeElement;if(a&&w.contains(a))a.blur();openRow(null);return}if(!e.target.closest(".x"))openRow(w);return}
   if(OPENROW&&!e.target.closest("[role=dialog],#dp,#accdd,#yrs,#toasts"))openRow(null)});

@@ -664,3 +664,9 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 #b .lnw:not(.open):has(>.rmeta) .ln input{pointer-events:none}
 #b .lnw:not(.open):has(>.rmeta) .ln{cursor:pointer}
 #b .lnw.open{border-color:color-mix(in srgb,var(--pen) 45%,var(--rule))}
+/* The chevron at the right end of an open row's tools folds it back to one line. */
+.rfold{position:relative;flex:none;width:24px;height:52px;margin-right:-6px;display:grid;place-items:center;border:0;background:none;color:var(--soft);border-radius:var(--rs)}
+.rfold::after{content:"";position:absolute;inset:0 -8px 0 -4px}
+.rfold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rfold:hover{color:var(--ink)}.rfold:active{transform:scale(.9)}
+.lnw>.rmeta{gap:4px}.rtools{gap:4px}.rt{padding:4px 1px}

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d15"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}body{margin:0}</style>
-<meta name="kk-build" content="d4a8d953a309">
+<meta name="kk-build" content="9b7b2f782699">
 <title>Kronkoll</title>
 <script>document.documentElement.classList.add("boot")</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -677,6 +677,12 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 #b .lnw:not(.open):has(>.rmeta) .ln input{pointer-events:none}
 #b .lnw:not(.open):has(>.rmeta) .ln{cursor:pointer}
 #b .lnw.open{border-color:color-mix(in srgb,var(--pen) 45%,var(--rule))}
+/* The chevron at the right end of an open row's tools folds it back to one line. */
+.rfold{position:relative;flex:none;width:24px;height:52px;margin-right:-6px;display:grid;place-items:center;border:0;background:none;color:var(--soft);border-radius:var(--rs)}
+.rfold::after{content:"";position:absolute;inset:0 -8px 0 -4px}
+.rfold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rfold:hover{color:var(--ink)}.rfold:active{transform:scale(.9)}
+.lnw>.rmeta{gap:4px}.rtools{gap:4px}.rt{padding:4px 1px}
 </style>
 <script src="app-shell.js"></script>
 </head>
@@ -912,7 +918,7 @@ const TICON={save:'<path d="M12 19V5M6 11l6-6 6 6"/>',ok:'<path d="m5 12.5 4.5 4
 const TUNE={save:[[659,0],[988,.09]],ok:[[784,0],[1047,.08]],win:[[523,0],[659,.1],[784,.2],[1047,.3]],out:[[587,0],[440,.1]],warn:[[494,0],[494,.13]],bad:[[330,0],[247,.13]],del:[[392,0],[294,.09]],info:[[880,0]]};
 let AC=null;
 function chime(kind){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t0=AC.currentTime+.01;(TUNE[kind]||TUNE.info).forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.13,t0+d+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.26);o.connect(g).connect(AC.destination);o.start(t0+d);o.stop(t0+d+.28)})}catch(e){}}
-const TAPSEL=".rt,.dgr button,.btn,.chip,nav button,.opt,.mini,.x,.mnav button,.gnav button,.ynav button,.seg button,.pick,.lnk[data-add],#g_add,#yr_list button,#drawer>button,summary,.lnk,.freq";
+const TAPSEL=".rt,.rfold,.dgr button,.btn,.chip,nav button,.opt,.mini,.x,.mnav button,.gnav button,.ynav button,.seg button,.pick,.lnk[data-add],#g_add,#yr_list button,#drawer>button,summary,.lnk,.freq";
 /* A very short, quiet tick and a light buzz when a button is pressed. */
 function tick(el){if(!S.click)return;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const f=el.closest("nav")?520:el.matches(".x,.bad")?430:el.matches(".btn:not(.out),.mini")?880:680,t0=AC.currentTime+.003,o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.setValueAtTime(f*1.5,t0);o.frequency.exponentialRampToValueAtTime(f,t0+.03);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.075,t0+.004);g.gain.exponentialRampToValueAtTime(.0001,t0+.055);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+.07)}catch(e){}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(TAPSEL);if(b)tick(b)},true);
@@ -2026,7 +2032,7 @@ function openRow(w){const k=w?rowKeyOf(w):"";if(k===OPENROW)return;OPENROW=k;pai
 /* Only typing fields open a row on focus; a button getting focus must not move things under the pointer mid-click. */
 document.addEventListener("focusin",e=>{if(e.target.tagName!=="INPUT")return;const w=e.target.closest&&e.target.closest("#b .lnw");if(w&&!w.classList.contains("dragghost"))openRow(w)});
 /* A button that redraws the rows (Överfört, Köp) leaves its old element detached: that is not a tap outside. */
-document.addEventListener("click",e=>{if(!e.target.closest||DR||!e.target.isConnected)return;const w=e.target.closest("#b .lnw");if(w){if(!e.target.closest(".x"))openRow(w);return}
+document.addEventListener("click",e=>{if(!e.target.closest||DR||!e.target.isConnected)return;const w=e.target.closest("#b .lnw");if(w){if(e.target.closest("[data-rfold]")){const a=document.activeElement;if(a&&w.contains(a))a.blur();openRow(null);return}if(!e.target.closest(".x"))openRow(w);return}
   if(OPENROW&&!e.target.closest("[role=dialog],#dp,#accdd,#yrs,#toasts"))openRow(null)});
 /* Savings goals: how far each one has come, and when it is reached at the pace of the last three months. */
 function goalSaved(g){return(g.s||0)+deps.filter(d=>(d.pot||"")===g.k).reduce((s,d)=>s+d.amount,0)}
@@ -2059,7 +2065,7 @@ function rowTools(rw,r,key){let h="";
   h+=rtile(f==="skip"?"skip":"",(r.skip?`data-rdel="${r.rid}"`:`data-rs="${rw}"`)+" "+key,rtIcon(f==="skip"?"skip":f==="o"?"once":"rep"),word,chip(r));
   const ac=r.acc&&accOf(r.acc);
   h+=rtile(ac?"on":"",`data-acc="${rw}" ${key}`,ac?`<i class="accdot" style="background:${accCol(ac.k)}"></i>`:rtIcon("acc"),ac?ac.n:tx("Konto","Account"),ac?(rw==="inc"?tx(`Kommer in på ${ac.n}`,`Arrives on ${ac.n}`):tx(`Betalas från ${ac.n}`,`Paid from ${ac.n}`)):tx("Välj konto","Choose account"));
-  return`<div class="rtools">${h}</div>`}
+  return`<div class="rtools">${h}</div><button class="rfold" data-rfold aria-label="${tx("Fäll ihop raden","Collapse the row")}" title="${tx("Fäll ihop","Collapse")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 14.5 5.5-5.5 5.5 5.5"/></svg></button>`}
 function migrateArc(){try{if(localStorage.getItem("kronkoll.arcmig"))return;localStorage.setItem("kronkoll.arcmig","1")}catch(e){return}
   histMute++;setTimeout(()=>histMute--,800);
   RULES.forEach(r=>{const ks=Object.keys(r.done||{});if(ks.length&&ks.some(k=>!(r.arc||{})[k])){r.arc={...(r.arc||{})};ks.forEach(k=>r.arc[k]=1);saveRule(r)}});

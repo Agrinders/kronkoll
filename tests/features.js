@@ -137,6 +137,8 @@ check('purchases add up, only the overspend counts',await e4(()=>{const s=spendO
 check('Rörliga heading shows what is used',await e4(()=>du_vars.textContent),'Använt 4 800 kr');
 await r.click('#bp_l .bprow:first-child .x');await r.click('#bp_l .bprow:first-child .x');await r.waitForFunction(()=>bp_l.querySelectorAll('.bprow').length===1);
 check('a purchase can be removed',await e4(()=>[spendOf(P.y,P.m).spent,bp_sum.textContent.includes('Över med 500')]),[4500,true]);await r.click('#bp_no');await r.waitForTimeout(200);
+await r.locator('#l_vars .nm').first().click({force:true});await r.waitForTimeout(100);await r.locator('#l_vars .lnw.open [data-rfold]').click();await r.waitForTimeout(150);check('the chevron folds the row',await e4(()=>document.querySelectorAll('#b .lnw.open').length),0);
+await r.locator('#l_vars .nm').first().click({force:true});await r.waitForTimeout(100);
 await r.mouse.click(4,200);await r.waitForTimeout(100);check('a tap outside closes the row',await e4(()=>document.querySelectorAll('#b .lnw.open').length),0);
 {await oR('#l_vars .cgrp.loose .lnw:nth-child(3) [data-grip]');await e4(()=>document.activeElement.blur());const g=r.locator('#l_vars .lnw.open [data-grip]');await g.scrollIntoViewIfNeeded();const gb=await g.boundingBox(),tb=await r.locator('#l_vars .lnw').first().boundingBox();
 await r.mouse.move(gb.x+gb.width/2,gb.y+gb.height/2);await r.mouse.down();await r.mouse.move(gb.x+20,tb.y+tb.height*0.6,{steps:6});await r.mouse.move(gb.x+20,tb.y+tb.height*0.25,{steps:4});

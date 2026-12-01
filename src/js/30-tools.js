@@ -16,7 +16,7 @@ function rowTools(rw,r,key){let h="";
   h+=rtile(f==="skip"?"skip":"",(r.skip?`data-rdel="${r.rid}"`:`data-rs="${rw}"`)+" "+key,rtIcon(f==="skip"?"skip":f==="o"?"once":"rep"),word,chip(r));
   const ac=r.acc&&accOf(r.acc);
   h+=rtile(ac?"on":"",`data-acc="${rw}" ${key}`,ac?`<i class="accdot" style="background:${accCol(ac.k)}"></i>`:rtIcon("acc"),ac?ac.n:tx("Konto","Account"),ac?(rw==="inc"?tx(`Kommer in på ${ac.n}`,`Arrives on ${ac.n}`):tx(`Betalas från ${ac.n}`,`Paid from ${ac.n}`)):tx("Välj konto","Choose account"));
-  return`<div class="rtools">${h}</div>`}
+  return`<div class="rtools">${h}</div><button class="rfold" data-rfold aria-label="${tx("Fäll ihop raden","Collapse the row")}" title="${tx("Fäll ihop","Collapse")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 14.5 5.5-5.5 5.5 5.5"/></svg></button>`}
 function migrateArc(){try{if(localStorage.getItem("kronkoll.arcmig"))return;localStorage.setItem("kronkoll.arcmig","1")}catch(e){return}
   histMute++;setTimeout(()=>histMute--,800);
   RULES.forEach(r=>{const ks=Object.keys(r.done||{});if(ks.length&&ks.some(k=>!(r.arc||{})[k])){r.arc={...(r.arc||{})};ks.forEach(k=>r.arc[k]=1);saveRule(r)}});
