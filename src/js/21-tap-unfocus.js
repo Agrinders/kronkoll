@@ -6,7 +6,8 @@ const isEdit=a=>!!a&&a!==document.body&&(a.isContentEditable||a.tagName==="TEXTA
 /* Taps inside the same item (a budget row, a savings goal card, a form or a pop-up) work at once, so you can go
    from the name straight to the amount. Taps anywhere else only close the keyboard. */
 function tapAllowed(a,t){if(a.contains(t))return true;const item=a.closest(".lnw,.form,.mbox,.set");return !!item&&item.contains(t)}
-window.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;const a=document.activeElement;if(!isEdit(a)||tapAllowed(a,e.target))return;
+/* A new touch starts a new gesture: a guard left from the last tap (whose click the browser already dropped) must not eat it. */
+window.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;if(tapGuard&&tapGuard.done)tapGuard=null;const a=document.activeElement;if(!isEdit(a)||tapAllowed(a,e.target))return;
   tapGuard={a,at:Date.now()};e.stopImmediatePropagation()},true);
 window.addEventListener("pointercancel",()=>{if(tapGuard&&!tapGuard.done)tapGuard=null},true);
 window.addEventListener("touchend",e=>{if(!tapGuard||tapGuard.done)return;if(Date.now()-tapGuard.at>1500){tapGuard=null;return}
