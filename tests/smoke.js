@@ -7,7 +7,7 @@ const seed={household:{plan:{adults:2,buf:3,lang:'sv',lifePct:15,motion:false,sa
 await new Promise(r=>srv.listening?r():srv.on('listening',r));await p.goto('http://localhost:'+PORT()+'/');await p.evaluate(o=>{localStorage['kronkoll.data.v1']=JSON.stringify(o)},seed);await p.reload();await p.waitForTimeout(700);
 let fails=0;const step=async(n,f)=>{try{const r=await f();console.log('ok  ',n,r===undefined?'':JSON.stringify(r))}catch(e){fails++;console.log('FAIL',n,e.message.split('\n')[0])}};const w=(m=260)=>p.waitForTimeout(m);
 /* Budget rows show their details (repeat, account, grip) only when opened, so tap the name first. */
-const openR=async s=>{await p.locator(s).first().locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," lnw ")][1]').locator('.nm').click();await p.waitForTimeout(80)};
+const openR=async s=>{await p.locator(s).first().locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," lnw ")][1]').locator('.nm').click({force:true});await p.waitForTimeout(80)};
 await p.evaluate(()=>{go('b');d_inc.open=true});await w(120);
 await step('picker opens',async()=>{await p.click('#s_pot_b');await w();return p.evaluate(()=>[ps.classList.contains('on'),ps_o.querySelectorAll('.opt').length])});
 await step('pick goal',async()=>{await p.click('[data-pk="c1"]');await w();return p.evaluate(()=>[s_pot_t.textContent,ps.classList.contains('on')])});

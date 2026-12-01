@@ -660,3 +660,7 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 .lnw.isdone{background-image:linear-gradient(90deg,var(--good) 0 3px,transparent 3px)}
 .lnw>.rmeta{gap:5px}.rtools{gap:5px}.rt{padding:4px 2px}
 .lnw>.rmeta .grip{width:20px;margin-left:-6px}
+/* A closed budget row: the first tap opens it instead of starting to type. */
+#b .lnw:not(.open):has(>.rmeta) .ln input{pointer-events:none}
+#b .lnw:not(.open):has(>.rmeta) .ln{cursor:pointer}
+#b .lnw.open{border-color:color-mix(in srgb,var(--pen) 45%,var(--rule))}

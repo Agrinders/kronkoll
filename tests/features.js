@@ -6,7 +6,7 @@ let fails=0;const norm=v=>JSON.stringify(v).replace(/[\u00a0\u202f]/g,' ');const
 (async()=>{await new Promise(r=>srv.listening?r():srv.on('listening',r));
 const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});const c=await b.newContext({viewport:{width:384,height:832},colorScheme:'dark',serviceWorkers:'block'});const p=await c.newPage();await p.addInitScript(()=>{if(!sessionStorage.getItem('wlTest'))try{localStorage.setItem('kronkoll.welcome','1');localStorage.setItem('kronkoll.armTips','3')}catch(e){}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(8000);
 await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForTimeout(900);const ev=(f,a)=>p.evaluate(f,a);
-const openR=async s=>{await p.locator(s).first().locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," lnw ")][1]').locator('.nm').click();await p.waitForTimeout(80)};
+const openR=async s=>{await p.locator(s).first().locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," lnw ")][1]').locator('.nm').click({force:true});await p.waitForTimeout(80)};
 // Tax: Skatteverket 2026, table 32 column 1, 30 001–30 200 kr gives 5 751 kr
 await ev(()=>go('l'));await p.waitForFunction(()=>!!TAXD);await p.fill('#x_pay','30100');await p.waitForTimeout(150);
 check('tax table 32',await ev(()=>[S.taxT,x_big.innerText]),[32,'24 349 kr']);
@@ -110,7 +110,11 @@ check('category removed, rows kept',await ev(()=>[CATS.items.length,document.que
 // Touch: while typing, a tap elsewhere only closes the keyboard; the next tap acts. Buttons in the same form work at once.
 {const c3=await b.newContext({viewport:{width:384,height:760},hasTouch:true,isMobile:true,serviceWorkers:'block'});await c3.addInitScript(()=>{try{localStorage.setItem('kronkoll.welcome','1');localStorage.setItem('kronkoll.armTips','3')}catch(e){}});const q=await c3.newPage();q.on('pageerror',e=>errs.push(e.message));
 await q.goto('http://localhost:'+srv.address().port+'/');await q.waitForTimeout(2600);await q.evaluate(()=>{go('b');d_out.open=true});await q.waitForTimeout(300);const fe=()=>q.evaluate(()=>document.activeElement.id||document.activeElement.tagName);
-await q.locator('#l_items .nm').nth(0).tap();await q.locator('#l_items .nm').nth(2).tap();await q.waitForTimeout(150);check('tap on another field only unfocuses',await fe(),'BODY');
+const openIx=()=>q.evaluate(()=>[...document.querySelectorAll('#l_items .lnw')].findIndex(w=>w.classList.contains('open')));
+await q.locator('#l_items .nm').nth(0).tap({force:true});await q.waitForTimeout(150);check('first tap on a closed row opens it without the keyboard',[await fe(),await openIx()],['BODY',0]);
+await q.locator('#l_items .nm').nth(0).tap();await q.waitForTimeout(150);check('second tap on the name edits it',await fe(),'items_n0');
+await q.locator('#l_items .nm').nth(2).tap({force:true});await q.waitForTimeout(150);check('tap on another row only unfocuses',await fe(),'BODY');
+await q.locator('#l_items .am').nth(2).tap({force:true});await q.waitForTimeout(150);check('tapping the price of a closed row opens it too',[await fe(),await openIx()],['BODY',2]);
 await q.locator('#l_items .nm').nth(2).tap();await q.waitForTimeout(150);check('next tap focuses it',await fe(),'items_n2');
 await q.locator('#l_items .am').nth(2).tap();await q.waitForTimeout(150);check('field in the same row focuses at once',await fe(),'items_a2');await q.locator('#l_items .nm').nth(2).tap();await q.waitForTimeout(150);
 await q.locator('nav [data-go="h"]').tap();await q.waitForTimeout(150);check('tab tap while typing does nothing',await q.evaluate(()=>[tab,document.activeElement.tagName]),['b','BODY']);
@@ -121,11 +125,11 @@ await q.locator('#s_amt').tap();await q.keyboard.type('250');const d0=await q.ev
 // v4.5: Utgifter, purchases on variable expenses, one-line rows, reorder, payday, goal progress, chip fade
 {const c4=await b.newContext({viewport:{width:384,height:900},colorScheme:'light',serviceWorkers:'block'});const r=await c4.newPage();r.on('pageerror',e=>errs.push(e.message));r.setDefaultTimeout(8000);
 await r.goto('http://localhost:'+srv.address().port+'/');await r.waitForSelector('#wl.on');await r.click('#wl_ex');await r.waitForTimeout(400);const e4=(f,a)=>r.evaluate(f,a);
-const oR=async s=>{await r.locator(s).first().locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," lnw ")][1]').locator('.nm').click();await r.waitForTimeout(80)};
+const oR=async s=>{await r.locator(s).first().locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," lnw ")][1]').locator('.nm').click({force:true});await r.waitForTimeout(80)};
 await e4(()=>{go('b');d_inc.open=false;d_var.open=true});await r.waitForTimeout(300);
 check('Spenderat is now Utgifter',await e4(()=>document.querySelector('[data-i="spentL"]').textContent),'Utgifter');
 check('rows are one line at rest',await e4(()=>[...document.querySelectorAll('#l_vars .rmeta')].map(m=>getComputedStyle(m).display)),['none','none','none']);
-await r.locator('#l_vars .nm').first().click();await r.waitForTimeout(120);
+await r.locator('#l_vars .nm').first().click({force:true});await r.waitForTimeout(120);
 check('tapping a row opens its details',await e4(()=>[...document.querySelectorAll('#l_vars .rmeta')].map(m=>getComputedStyle(m).display)),['flex','none','none']);
 await r.locator('#l_vars .lnw.open [data-buy]').click();await r.waitForTimeout(250);check('purchase sheet opens',await e4(()=>[bp.classList.contains('on'),bp_t.textContent]),[true,'Köp på Mat']);
 await r.fill('#bp_a','4500');await r.click('#bp_add');await r.fill('#bp_a','300');await r.fill('#bp_n','ICA');await r.keyboard.press('Enter');await r.waitForTimeout(250);
@@ -139,7 +143,7 @@ await r.mouse.move(gb.x+gb.width/2,gb.y+gb.height/2);await r.mouse.down();await 
 check('a line shows where the row lands',await e4(()=>!!document.querySelector('#l_vars .dropline')&&document.querySelector('#l_vars .dropline').nextElementSibling.querySelector('.nm').value),'Mat');
 await r.mouse.up();await r.waitForTimeout(300);
 check('dragging within a group changes the order',await e4(()=>[[...document.querySelectorAll('#l_vars .nm')].map(x=>x.value),RULES.find(x=>x.n==='Nöjen').o,!!document.querySelector('.dropline')]),[['Nöjen','Mat','Transport'],0,false])}
-await r.locator('#l_vars .nm').nth(2).click();await r.waitForTimeout(100);await r.locator('#l_vars .lnw.open [data-done]').click();await r.waitForTimeout(250);
+await r.locator('#l_vars .nm').nth(2).click({force:true});await r.waitForTimeout(100);await r.locator('#l_vars .lnw.open [data-done]').click();await r.waitForTimeout(250);
 check('Överfört button next to Köp marks it but leaves the row in place',await e4(()=>{const o=document.querySelector('#l_vars .lnw.open');return[!!o&&o.closest('[data-drop]').dataset.drop,o&&o.querySelector('.nm').value,!!o&&!!o.querySelector('[data-buy]+[data-done].good'),o&&o.classList.contains('isdone'),dc_vars.textContent.startsWith('1 av 3')]}),['vars|','Transport',true,true,true]);
 check('row tools are equal tiles',await e4(()=>{const w=[...document.querySelectorAll('#l_vars .lnw.open .rt')].map(b=>Math.round(b.getBoundingClientRect().width));return[w.length,new Set(w).size]}),[4,1]);
 await e4(()=>document.querySelector('#l_vars .lnw.open [data-done]').click());await r.waitForTimeout(250);check('and back again',await e4(()=>[document.querySelector('#l_vars .lnw.open').closest('[data-drop]').dataset.drop,document.querySelector('#l_vars .lnw.open').classList.contains('isdone')]),['vars|',false]);
