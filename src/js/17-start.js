@@ -28,7 +28,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;cons
       else if(v.kind==="hold"&&typeof v.qty==="number")HOLD.push({id:String(v.id),ref:String(v.ref||""),name:String(v.name||""),qty:v.qty,cost:+v.cost||0,...(typeof v.manual==="number"?{manual:v.manual}:{})});
       else if(v.kind==="cats"){if(!catsDirty)RW.forEach(t=>{CATS[t]=Array.isArray(v[t])?v[t].map(c=>({k:String(c.k),n:String(c.n||"")})):[]})}
       else if(v.kind==="accounts"){if(!accDirty){if(Array.isArray(v.list))ACC=v.list.map(a=>({k:String(a.k),n:String(a.n||"")}));ACCD=v.done&&typeof v.done==="object"?{...v.done}:{}}}
-      else if(v.kind==="goals"){sawGoals=true;if(!goalsDirty&&Array.isArray(v.list))G=v.list.map(g=>({k:String(g.k),n:String(g.n||""),s:+g.s||0,t:+g.t||0}))}
+      else if(v.kind==="goals"){sawGoals=true;if(!goalsDirty&&Array.isArray(v.list))G=v.list.map(g=>({k:String(g.k),n:String(g.n||""),s:+g.s||0,t:+g.t||0,...(/^\d{4}-\d\d-\d\d$/.test(g.d||"")?{d:g.d}:{})}))}
       else if(v.kind==="loan"&&typeof v.bal==="number")LO.push({id:String(v.id),n:String(v.n||""),ty:String(v.ty||"annat"),bal:v.bal,r:+v.r||0,pay:+v.pay||0});
       else if(v.kind==="sub"&&typeof v.a==="number")SL.push({id:String(v.id),n:String(v.n||""),a:v.a,f:v.f==="q"||v.f==="y"?v.f:"m",d:String(v.d||""),off:!!v.off});
       else if(v.kind==="rec"&&v.sub){MIG.push(v)}
@@ -66,7 +66,7 @@ $("empty").onclick=async()=>{if(!await ask(tx("Börja med en tom budget?","Start
 (()=>{const NAV=[];let backing=false;const _go=go;
   go=function(x){if(!backing&&x!==tab){NAV.push(tab);if(NAV.length>30)NAV.shift()}return _go(x)};
   const on=id=>{const e=$(id);return !!(e&&e.classList.contains("on"))};
-  function closeTop(){if(on("wl")){wlPick("ex");return true}if(on("ac")){closeAC();return true}if(on("bp")){closeBP();return true}if(on("accdd")){closeAccDD();return true}if(on("modal")){$("m_no").click();return true}
+  function closeTop(){if(on("wl")){wlPick("ex");return true}if(on("ac")){closeAC();return true}if(on("accdd")){closeAccDD();return true}if(on("modal")){$("m_no").click();return true}
     for(const [id,f] of [["dp",closeDP],["pk",closePK],["lo",closeLO],["as",closeAS],["hs",closeHS],["rs",closeRS],["rd",closeRD]])if(on(id)){f();return true}
     if(on("ps")){$("ps").classList.remove("on");return true}
     if(yrOpen()){closeYears();return true}

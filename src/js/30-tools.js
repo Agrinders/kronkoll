@@ -8,8 +8,6 @@ function rtIcon(n){const P_={buy:'<path d="M3.5 5h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1
   acc:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17"/>'};return`<svg viewBox="0 0 24 24" aria-hidden="true">${P_[n]}</svg>`}
 function rtile(cls,attrs,icon,word,label){return`<button class="rt${cls?" "+cls:""}" ${attrs} aria-label="${esc(label)}" title="${esc(label)}">${icon}<span>${esc(word)}</span></button>`}
 function rowTools(rw,r,key){let h="";
-  if(rw==="vars"&&!r.skip){const u=spentSum(r),a=r.a||0;
-    h+=rtile(u>a?"on over":u?"on":"",`data-buy="vars" ${key}`,rtIcon("buy"),u?krr(u):tx("Köp","Buy"),u?tx(`Använt ${krr(u)} av ${krr(a)}, tryck för köp`,`Used ${krr(u)} of ${krr(a)}, tap for purchases`):tx("Lägg till köp","Add purchase"))}
   if(rw!=="inc"&&!r.skip){const on=!!r.done;
     h+=rtile(on?"good":"",`data-done="${rw}" ${key} aria-pressed="${on}"`,rtIcon(on?"doneOn":"done"),tx("Överfört","Transferred"),on?tx(`Överfört ${shortD(r.done)}, tryck för att ångra`,`Transferred ${shortD(r.done)}, tap to undo`):tx("Markera som överfört","Mark as transferred"))}
   const f=r.skip?"skip":r.rid?r.freq:"o",word=f==="skip"?tx("Pausad","Paused"):f==="m"?tx("Månad","Monthly"):f==="q"?tx("Kvartal","Quarterly"):f==="y"?tx("År","Yearly"):tx("Engång","One time");

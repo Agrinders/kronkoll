@@ -335,7 +335,7 @@ nav .nhead{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:up
 @media (hover:hover){.dgr button:not(.s):hover{background:var(--rule)}}
 .dbtn,.selbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid var(--rule);border-radius:12px;background:none;color:var(--ink);font-size:16px;font-weight:500;text-align:left}.dbtn.empty span,.selbtn.empty span{color:var(--soft)}.dbtn svg,.selbtn svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--soft);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #pk{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(5,10,20,.55);opacity:0;pointer-events:none;transition:opacity .2s}#pk.on{opacity:1;pointer-events:auto}
-#ac,#bp{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(5,10,20,.55);opacity:0;pointer-events:none;transition:opacity .2s}#ac.on,#bp.on{opacity:1;pointer-events:auto}#bp .mbox{max-height:calc(100dvh / var(--z,1) - 24px);overflow-y:auto}#bp_t{display:block}
+#ac{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(5,10,20,.55);opacity:0;pointer-events:none;transition:opacity .2s}#ac.on{opacity:1;pointer-events:auto}#bp .mbox{max-height:calc(100dvh / var(--z,1) - 24px);overflow-y:auto}#bp_t{display:block}
 #pk .mbox{max-height:calc(100dvh / var(--z,1) - 24px);overflow-y:auto}#ac .mbox{max-height:calc(100dvh / var(--z,1) - 24px);overflow-y:auto}#pk .mbox b{display:block}#ac .mbox b{display:block}
 #pk input{width:100%;height:48px;padding:0 12px;border:1px solid var(--rule);border-radius:12px;background:none;margin-top:10px}
 #pk label{display:block;font-size:14px;color:var(--soft);margin-top:12px}#pk label+input{margin-top:6px}
@@ -670,3 +670,9 @@ body:has(.dragghost) .donegrp.ghost::before{content:"✓ Överfört";display:blo
 .rfold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rfold:hover{color:var(--ink)}.rfold:active{transform:scale(.9)}
 .lnw>.rmeta{gap:4px}.rtools{gap:4px}.rt{padding:4px 1px}
+/* Savings goal: monthly amount needed to reach the date. */
+.gneed{margin:10px 0 0;padding:10px 12px;border-radius:var(--r);background:color-mix(in srgb,var(--pen) 8%,var(--glass2));border:1px solid var(--rule);font-size:15px;color:var(--soft)}
+.gneed b{font:700 20px var(--hand);color:var(--ink);font-variant-numeric:tabular-nums}
+.gneed small{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:var(--soft)}
+.gneed.late{color:var(--warn);font-size:14px}
+.gs .dbtn{width:auto;flex:0 1 auto;min-width:0;height:40px;margin:0;padding:0 2px;border:0;box-shadow:none;background:none;gap:8px;font-size:15px;font-weight:600;justify-content:flex-end}.gs .dbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs .dbtn svg{width:18px;height:18px}
